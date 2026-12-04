@@ -981,8 +981,10 @@ function generarSecuenciaPunto(ganoYo) {
   const clamp = (v, min=16, max=84) => Math.max(min, Math.min(max, v));
   const sacaIzq = Math.random() > 0.5;
   const pasos = [];
-  let m1 = sacaIzq ? [79, 32] :, m2 = sacaIzq ? [76, 68] :;
-  let r1 =, r2 =;
+  let m1 = sacaIzq ? new Array(79, 32) : new Array(76, 32);
+  let m2 = sacaIzq ? new Array(76, 68) : new Array(79, 68);
+  let r1 = new Array(24, 32);
+  let r2 = new Array(24, 68);
   pasos.push({ p1: m1, p2: m2, r1, r2, b: sacaIzq ? m1 : m2, tipo: "normal", tag: "¡SAQUE!", golpeador: sacaIzq ? "m1" : "m2" });
 
   let turnoRival = true;
