@@ -147,7 +147,20 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 .bet-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
 .bet-btn { background: #101524; color: #ddd; border: 1px solid #3c476b; padding: 6px 11px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.82rem; }
 .bet-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+<style>
+#auth-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2642 0%, #07090f 85%); z-index: 600; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 20px; text-align: center; }
+#auth-screen.hide { display: none; }
+.auth-box { background: rgba(20, 24, 36, 0.95); border: 2px solid var(--gold); border-radius: 22px; padding: 28px 22px; max-width: 390px; width: 100%; box-shadow: 0 0 40px rgba(255, 215, 0, 0.35); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 12px 18px; background: #ffffff; color: #1f1f1f; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.45); transition: transform 0.15s, box-shadow 0.2s; }
+.btn-google:hover, .btn-google:active { transform: scale(1.03); box-shadow: 0 0 24px rgba(0, 229, 255, 0.7); }
+.user-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0b0e17; border: 1px solid #2e3856; border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; font-size: 0.82rem; }
+.btn-logout { background: #d32f2f; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; font-size: 0.78rem; }
 </style>
+<script>
+const FB_SDK = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2/";
+document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-app-compat.js"></scr' + 'ipt>');
+document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' + 'ipt>');
+</script>
 </head>
 <body>
 <audio id="bg-music" src="fondomusica.mp3" loop></audio>
@@ -281,6 +294,16 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 
 <div id="v-profile" class="view">
   <h2 style="margin:5px 0 15px;">🛡️ Personaliza tu Club</h2>
+  <div class="user-pill" style="max-width:520px;width:100%;">
+    <div style="display:flex;align-items:center;gap:8px;text-align:left;">
+      <img id="user-photo" src="logo1.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">
+      <div>
+        <strong id="user-name" style="color:var(--cyan);display:block;">Jugador</strong>
+        <small id="user-email" style="color:#888;font-size:0.72rem;">---</small>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="cerrarSesionGoogle()">Cerrar Sesión</button>
+  </div>
   <div style="background:var(--panel);border:2px solid var(--gold);border-radius:18px;padding:22px;max-width:520px;width:100%;">
     <label style="display:block;color:var(--gold);font-weight:bold;margin-bottom:6px;">Nombre de tu Club:</label>
     <input type="text" id="in-club-name" maxlength="18" placeholder="Ej: Tinogasta Padel" style="width:85%;padding:10px;border-radius:10px;border:1px solid #444;background:#0b0e17;color:#fff;font-size:1rem;text-align:center;font-weight:bold;">
@@ -1181,7 +1204,7 @@ window.crearSalaMP = async () => {
     document.getElementById('mp-status').innerText = "❌ Error: " + err.message;
   }
 };
-
+</head>
 window.unirseSalaMP = async () => {
   const code = document.getElementById('mp-code-in').value.trim();
   if (code.length !== 4) { alert("Ingresa un código válido de 4 números."); return; }
@@ -1339,8 +1362,88 @@ window.iniciarPartidoMP = async () => {
     }, 1350);
   }, 2800);
 };
+const firebaseConfig = {
+  apiKey: "AIzaSyA7fTxhVksoK1Y2E-tILPENNq76HoQpPvA",
+  authDomain: "://firebaseapp.com",
+  databaseURL: "https://" + "padel-packs-26-default-rtdb" + ".firebaseio.com",
+  projectId: "padel-packs-26",
+  storageBucket: "padel-packs-26.firebasestorage.app",
+  messagingSenderId: "37439590394",
+  appId: "1:37439590394:web:a31e11ea7fe416ec235e43"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const DB_USERS = "https://" + "padel-packs-26-default-rtdb" + "://";
+let currentUid = null;
+
+window.iniciarConGoogle = async () => {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  document.getElementById('auth-msg').innerText = "Abriendo ventana de Google...";
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (e) {
+    document.getElementById('auth-msg').innerText = "❌ Error: " + e.message;
+  }
+};
+
+window.cerrarSesionGoogle = async () => {
+  if (!confirm("¿Cerrar sesión de Google?")) return;
+  await auth.signOut();
+  location.reload();
+};
+
+const _saveLocalOriginal = save;
+save = function() {
+  _saveLocalOriginal();
+  if (currentUid) {
+    const nube = { inv, coins, team, wins, rwClaimed, misCanchas, canchaEq, clubData, lastDaily };
+    fetch(`${DB_USERS}/${currentUid}.json`, { method: 'PUT', body: JSON.stringify(nube) }).catch(()=>{});
+  }
+};
+
+const _guardarPerfilOriginal = window.guardarPerfil;
+window.guardarPerfil = () => {
+  _guardarPerfilOriginal();
+  save();
+};
+
+auth.onAuthStateChanged(async (user) => {
+  if (user) {
+    currentUid = user.uid;
+    document.getElementById('user-name').innerText = user.displayName || "Jugador";
+    document.getElementById('user-email').innerText = user.email || "";
+    if (user.photoURL) document.getElementById('user-photo').src = user.photoURL;
+    document.getElementById('auth-msg').innerText = "Cargando tu club desde la nube...";
+    try {
+      const res = await fetch(`${DB_USERS}/${currentUid}.json`);
+      const data = await res.json();
+      if (data) {
+        inv = data.inv || {};
+        coins = data.coins !== undefined ? data.coins : 2500;
+        team = data.team || { rev: null, drv: null };
+        wins = data.wins || 0;
+        rwClaimed = data.rwClaimed || [];
+        misCanchas = data.misCanchas || ["basicacancha.jpg"];
+        canchaEq = data.canchaEq || "basicacancha.jpg";
+        if (data.clubData) clubData = data.clubData;
+        lastDaily = data.lastDaily || 0;
+        localStorage.setItem('p_club_data', JSON.stringify(clubData));
+        localStorage.setItem('p_daily', lastDaily);
+      }
+    } catch (e) {}
+    aplicarPerfil();
+    _saveLocalOriginal();
+    renderClub(); renderTeam(); renderCourts(); renderRewards();
+    document.getElementById('auth-screen').classList.add('hide');
+  } else {
+    currentUid = null;
+    document.getElementById('auth-screen').classList.remove('hide');
+    document.getElementById('auth-msg').innerText = "Inicia sesión para jugar";
+  }
+});
 aplicarPerfil();
 save();
 </script>
 </body>
 </html>
+
