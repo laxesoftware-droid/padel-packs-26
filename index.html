@@ -4,27 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Padel Packs 26 - Premier Edition</title>
+<script>
+["firebase-app-compat.js", "firebase-auth-compat.js"].forEach(f => {
+  const s = document.createElement('script');
+  s.src = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2/" + f;
+  s.async = false;
+  document.head.appendChild(s);
+});
+</script>
 <style>
 :root { --gold: #ffd700; --cyan: #00e5ff; --green: #00e676; --bg: #090b10; --panel: #141824; }
 * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 body { background: radial-gradient(circle at top, #182035 0%, var(--bg) 80%); background-size: 200% 200%; animation: bgPulse 12s ease infinite; color: #fff; margin: 0; text-align: center; min-height: 100vh; }
 @keyframes bgPulse { 0%, 100% { background-position: 50% 0%; } 50% { background-position: 50% 40%; } }
+#auth-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2642 0%, #07090f 85%); z-index: 600; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 20px; text-align: center; }
+#auth-screen.hide { display: none; }
+.auth-box { background: rgba(20, 24, 36, 0.95); border: 2px solid var(--gold); border-radius: 22px; padding: 28px 22px; max-width: 390px; width: 100%; box-shadow: 0 0 40px rgba(255, 215, 0, 0.35); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 12px 18px; background: #ffffff; color: #1f1f1f; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.45); transition: transform 0.15s, box-shadow 0.2s; }
+.btn-google:hover, .btn-google:active { transform: scale(1.03); box-shadow: 0 0 24px rgba(0, 229, 255, 0.7); }
+.user-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0b0e17; border: 1px solid #2e3856; border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; font-size: 0.82rem; }
+.btn-logout { background: #d32f2f; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; font-size: 0.78rem; }
 #start-screen { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.8)), url('fondo juego.avif') center/cover no-repeat; z-index: 500; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; transition: opacity 0.6s ease, transform 0.6s ease; }
 #start-screen.hide { opacity: 0; transform: scale(1.08); pointer-events: none; }
 .start-title { font-size: 3rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(180deg, #fff 10%, #ffd700 60%, #b8860b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.9)); margin: 0; }
 .start-btn-img { width: 265px; max-width: 80vw; cursor: pointer; border-radius: 14px; box-shadow: 0 0 30px rgba(255,0,170,0.6); animation: pulseStart 2s infinite ease-in-out; transition: 0.2s; }
-.start-btn-img:hover, .start-btn-img:active { transform: scale(1.08); box-shadow: 0 0 45px rgba(255,0,170,0.95); }
 @keyframes pulseStart { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 header { background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #b8860b; position: sticky; top: 0; z-index: 90; flex-wrap: wrap; gap: 8px; }
-.club-badge { display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--panel); padding: 4px 12px 4px 5px; border-radius: 30px; border: 1px solid var(--gold); transition: transform 0.15s; }
-.club-badge:active { transform: scale(0.95); }
+.club-badge { display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--panel); padding: 4px 12px 4px 5px; border-radius: 30px; border: 1px solid var(--gold); }
 .club-badge img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #fff; }
 .coins-box { background: var(--panel); border: 1px solid var(--gold); padding: 5px 12px; border-radius: 25px; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
 .coin-ico { width: 17px; height: 17px; vertical-align: middle; border-radius: 50%; object-fit: cover; margin-right: 3px; }
 .btn-free { background: var(--green); color: #000; border: none; border-radius: 10px; padding: 3px 8px; font-weight: 900; cursor: pointer; font-size: 0.78rem; }
 .btn-music { background: #262c40; color: #fff; border: 1px solid var(--cyan); border-radius: 12px; padding: 4px 9px; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
 nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
-.nav-img { height: 33px; cursor: pointer; transition: 0.2s; border-radius: 6px; opacity: 0.78; border: 2px solid transparent; }
+.nav-img { height: 32px; cursor: pointer; transition: 0.2s; border-radius: 6px; opacity: 0.78; border: 2px solid transparent; }
 .nav-img:hover, .nav-img:active { transform: scale(1.08); opacity: 1; }
 .nav-img.active { opacity: 1; transform: scale(1.08); border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,0.7); }
 .view { display: none; padding: 18px 14px 40px; flex-direction: column; align-items: center; max-width: 1180px; margin: 0 auto; }
@@ -49,11 +62,8 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; overflow: hidden; box-shadow: 0 0 35px rgba(255,215,0,0.65); }
 .flip-back { background: radial-gradient(circle at 30% 25%, #2a3556 0%, #101526 60%, #070a12 100%); border: 3px solid var(--gold); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 14px; animation: pulseBack 1.5s infinite ease-in-out; }
 .flip-back::before { content: ''; position: absolute; inset: 8px; border: 2px dashed rgba(255,215,0,0.45); border-radius: 11px; pointer-events: none; }
-.flip-back::after { content: ''; position: absolute; top: -50%; left: -120%; width: 55%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.3), transparent); transform: rotate(25deg); animation: packShine 2.4s infinite; pointer-events: none; }
-@keyframes pulseBack { 0%, 100% { box-shadow: 0 0 25px rgba(255,215,0,0.55); } 50% { box-shadow: 0 0 48px rgba(0,229,255,0.9); } }
 .flip-back img.back-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 0 20px rgba(255,215,0,0.7); }
-.flip-tap-txt { background: rgba(0,0,0,0.85); color: var(--cyan); border: 1px solid var(--cyan); padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 900; letter-spacing: 1px; animation: bounceTap 1s infinite alternate; }
-@keyframes bounceTap { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.flip-tap-txt { background: rgba(0,0,0,0.85); color: var(--cyan); border: 1px solid var(--cyan); padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 900; letter-spacing: 1px; }
 .flip-front { transform: rotateY(180deg); background: #000; }
 .flip-front img#rimg { width: 100%; height: 100%; object-fit: cover; display: block; }
 .actions-row { display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
@@ -82,7 +92,6 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 .match-box { margin-top: 16px; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 16px; max-width: 640px; width: 100%; }
 .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px; }
 .match-card { background: linear-gradient(160deg, #1b2234 0%, #0d1018 100%); border: 2px solid var(--c); border-radius: 14px; padding: 10px 8px; cursor: pointer; transition: 0.25s; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.match-card:hover, .match-card:active { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 18px var(--c); }
 .m-tier { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; color: var(--c); }
 .m-avatars { display: flex; justify-content: center; }
 .m-avatars img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--c); }
@@ -113,18 +122,21 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 .road-node { position: relative; z-index: 2; width: 95%; max-width: 480px; background: linear-gradient(145deg, #1b2234, #0d1018); border: 2px solid #3a425e; border-radius: 18px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); transition: transform 0.2s, box-shadow 0.25s, border-color 0.25s; cursor: pointer; }
 .road-node:nth-child(odd) { align-self: flex-start; }
 .road-node:nth-child(even) { align-self: flex-end; }
-.road-node:hover { transform: scale(1.025); }
 .road-node:active, .road-node.tapped { transform: scale(0.96); box-shadow: 0 0 28px rgba(0,229,255,0.75); border-color: var(--gold); }
 .road-node.unlocked { border-color: var(--cyan); box-shadow: 0 0 18px rgba(0,229,255,0.35); }
 .road-node.done { border-color: var(--green); background: linear-gradient(145deg, #0d2b1d, #0d1018); }
-.lvl-title-glow { font-size: 1.02rem; font-weight: 900; display: inline-block; background: linear-gradient(90deg, #fff 0%, var(--gold) 45%, var(--cyan) 75%, #fff 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textShine 3s linear infinite; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.road-node:active .lvl-title-glow, .road-node.tapped .lvl-title-glow { transform: scale(1.09) rotate(-1deg); filter: drop-shadow(0 0 10px rgba(255,215,0,0.9)); }
+.lvl-title-glow { font-size: 1.02rem; font-weight: 900; display: inline-block; background: linear-gradient(90deg, #fff 0%, var(--gold) 45%, var(--cyan) 75%, #fff 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textShine 3s linear infinite; }
 @keyframes textShine { to { background-position: 200% center; } }
-.lvl-badge { width: 44px; height: 44px; border-radius: 50%; background: #262c40; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; color: var(--gold); flex-shrink: 0; transition: transform 0.25s; }
-.road-node:active .lvl-badge, .road-node.tapped .lvl-badge { transform: rotate(15deg) scale(1.15); }
+.lvl-badge { width: 44px; height: 44px; border-radius: 50%; background: #262c40; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; color: var(--gold); flex-shrink: 0; }
 .road-node.done .lvl-badge { background: var(--green); color: #000; border-color: #fff; }
 .rw-preview { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 12px; border: 1px solid #444; }
 .rw-preview img { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; }
+.top-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 560px; margin-top: 12px; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(145deg, #182035, #0c101a); border: 1px solid #2e3856; border-radius: 14px; padding: 10px 14px; }
+.top-row.rank-1 { border: 2px solid #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.35); }
+.top-row.rank-2 { border: 2px solid #cfd8dc; box-shadow: 0 0 15px rgba(207,216,220,0.25); }
+.top-row.rank-3 { border: 2px solid #d87a38; box-shadow: 0 0 15px rgba(216,122,56,0.25); }
+.top-medal { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 .logo-opt { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
 .logo-opt.selected { border-color: var(--green); transform: scale(1.1); box-shadow: 0 0 12px var(--green); }
 .bio-card { background: var(--panel); border: 2px solid var(--gold); border-radius: 18px; padding: 20px; max-width: 560px; width: 100%; display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; text-align: left; }
@@ -134,9 +146,6 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 .bio-stat { background: #0b0e17; padding: 8px 12px; border-radius: 10px; margin-top: 8px; border-left: 4px solid var(--cyan); font-size: 0.88rem; }
 .picker-modal { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; align-items: center; padding: 20px 15px; z-index: 150; overflow-y: auto; }
 .picker-modal.active { display: flex; }
-.confetti { position: fixed; width: 9px; height: 9px; top: -10px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
-@keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
-@media (max-width: 600px) { .court { flex-direction: column; } .chem-link { width: 8px; height: 40px; } .pack { width: 45%; height: 225px; } .grid { grid-template-columns: repeat(2, 1fr); } .nav-img { height: 24px; } .road-node { width: 100%; align-self: center !important; } }
 .mp-modal { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 220; padding: 18px; overflow-y: auto; }
 .mp-modal.active { display: flex; }
 .mp-card { background: linear-gradient(155deg, #182035, #0c101a); border: 2px solid var(--cyan); border-radius: 20px; padding: 22px 18px; max-width: 440px; width: 100%; box-shadow: 0 0 35px rgba(0,229,255,0.35); }
@@ -147,23 +156,25 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 .bet-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
 .bet-btn { background: #101524; color: #ddd; border: 1px solid #3c476b; padding: 6px 11px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.82rem; }
 .bet-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
-<style>
-#auth-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2642 0%, #07090f 85%); z-index: 600; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 20px; text-align: center; }
-#auth-screen.hide { display: none; }
-.auth-box { background: rgba(20, 24, 36, 0.95); border: 2px solid var(--gold); border-radius: 22px; padding: 28px 22px; max-width: 390px; width: 100%; box-shadow: 0 0 40px rgba(255, 215, 0, 0.35); display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.btn-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 12px 18px; background: #ffffff; color: #1f1f1f; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.45); transition: transform 0.15s, box-shadow 0.2s; }
-.btn-google:hover, .btn-google:active { transform: scale(1.03); box-shadow: 0 0 24px rgba(0, 229, 255, 0.7); }
-.user-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0b0e17; border: 1px solid #2e3856; border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; font-size: 0.82rem; }
-.btn-logout { background: #d32f2f; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; font-size: 0.78rem; }
+.confetti { position: fixed; width: 9px; height: 9px; top: -10px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+@media (max-width: 600px) { .court { flex-direction: column; } .chem-link { width: 8px; height: 40px; } .pack { width: 45%; height: 225px; } .grid { grid-template-columns: repeat(2, 1fr); } .nav-img { height: 22px; } .road-node { width: 100%; align-self: center !important; } }
 </style>
-<script>
-const FB_SDK = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2/";
-document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-app-compat.js"></scr' + 'ipt>');
-document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' + 'ipt>');
-</script>
 </head>
 <body>
 <audio id="bg-music" src="fondomusica.mp3" loop></audio>
+
+<div id="auth-screen">
+  <div class="auth-box">
+    <img src="logo1.jpg" style="width:88px;height:88px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,0.6);object-fit:cover;">
+    <h1 style="margin:0;font-size:1.9rem;color:var(--gold);letter-spacing:2px;">PADEL PACKS 26</h1>
+    <p style="color:#ccc;font-size:0.9rem;margin:0;">Inicia sesión con Google para guardar tus cartas, estrellas y entrar al Ranking Mundial</p>
+    <button class="btn-google" id="btn-google-login" onclick="iniciarConGoogle()">
+      <span style="font-size:1.3rem;font-weight:900;color:#4285F4;">G</span> Continuar con Google
+    </button>
+    <small id="auth-msg" style="color:var(--cyan);font-weight:bold;">Verificando sesión...</small>
+  </div>
+</div>
 
 <div id="start-screen">
   <img id="start-logo" src="logo1.jpg" style="width:95px;height:95px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,0.6);object-fit:cover;">
@@ -187,6 +198,7 @@ document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' 
     <img src="sobres.png" id="t-packs" class="nav-img active" alt="Sobres">
     <img src="niveles.png" id="t-rewards" class="nav-img" alt="Niveles">
     <img src="jugar.png" id="t-team" class="nav-img" alt="Jugar">
+    <img src="tops.png" id="t-tops" class="nav-img" alt="Tops">
     <img src="canchas.png" id="t-courts" class="nav-img" alt="Canchas">
     <img src="tarjetas.png" id="t-club" class="nav-img" alt="Tarjetas">
     <img src="perfil.png" id="t-profile" class="nav-img" alt="Perfil">
@@ -283,8 +295,19 @@ document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' 
 
 <div id="v-rewards" class="view">
   <h2 style="margin:5px 0;">🗺️ Camino de 10 Niveles</h2>
-  <p style="color:#aaa;margin:0 0 10px;">Juega y vence a cada pareja real para desbloquear el siguiente nivel y ganar premios</p>
+  <p style="color:#aaa;margin:0 0 10px;">Vence a cada pareja real para desbloquear el siguiente nivel y ganar premios</p>
   <div class="road-map" id="road-list"></div>
+</div>
+
+<div id="v-tops" class="view">
+  <h2 style="margin:5px 0;color:var(--gold);">🏆 RANKING MUNDIAL DE CLUBES</h2>
+  <p style="color:#aaa;margin:0 0 10px;">Los mejores jugadores de Padel Packs 26 en tiempo real</p>
+  <div class="filter-bar">
+    <button class="f-btn active" id="top-f-wins" onclick="renderTops('wins')">🏆 Por Victorias</button>
+    <button class="f-btn" id="top-f-coins" onclick="renderTops('coins')">⭐ Por Estrellas</button>
+    <button class="f-btn" id="top-f-cards" onclick="renderTops('cards')">🃏 Por Cartas</button>
+  </div>
+  <div class="top-list" id="top-list"></div>
 </div>
 <div id="v-courts" class="view">
   <h2 style="margin:5px 0;">Personaliza tu Estadio</h2>
@@ -316,7 +339,7 @@ document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' 
 </div>
 
 <div id="v-club" class="view">
-  <h3 style="margin:0 0 10px;color:var(--gold);">Mi Álbum (<span id="hdr-c">0</span>/92)</h3>
+  <h3 style="margin:0 0 10px;color:var(--gold);">Mi Álbum (<span id="hdr-c">0</span>/97)</h3>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;">
     <button id="btn-sell-dups" style="background:#ff9800;color:#000;font-weight:bold;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;">Vender Repetidas</button>
     <button id="btn-rst" style="background:#d32f2f;color:#fff;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;">Reiniciar Todo</button>
@@ -342,7 +365,7 @@ document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' 
   <div class="grid" id="picker-grid"></div>
 </div>
 
-<div class="overlay" id="bio-modal" onclick="if(event.target===this)this.classList.remove('active')">
+<div class="bio-modal overlay" id="bio-modal" onclick="if(event.target===this)this.classList.remove('active')">
   <div class="bio-card">
     <img id="bio-img" src="">
     <div class="bio-info">
@@ -353,6 +376,51 @@ document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' 
       <div class="bio-stat" style="border-color:var(--green);"><strong style="color:var(--green);">🎾 Estilo en Cancha:</strong><br><span id="bio-desc"></span></div>
       <button class="btn-gold" style="margin-top:18px;width:100%;" onclick="document.getElementById('bio-modal').classList.remove('active')">Cerrar</button>
     </div>
+  </div>
+</div>
+
+<div class="mp-modal" id="mp-modal">
+  <div class="mp-card">
+    <h2 style="margin:0 0 6px;color:var(--cyan);">🌐 MULTIJUGADOR ONLINE</h2>
+    <p id="mp-status" style="color:#bbb;font-size:0.86rem;margin:0 0 12px;">Elige crear una sala o ingresar un código</p>
+    <div id="mp-menu">
+      <div style="margin-bottom:10px;">
+        <small style="color:var(--gold);font-weight:bold;display:block;margin-bottom:4px;">Apuesta de Estrellas:</small>
+        <div class="bet-row" id="mp-bets">
+          <button class="bet-btn active" onclick="setApuestaMP(0,this)">Amistoso (0)</button>
+          <button class="bet-btn" onclick="setApuestaMP(1000,this)">1.000 ⭐</button>
+          <button class="bet-btn" onclick="setApuestaMP(5000,this)">5.000 ⭐</button>
+          <button class="bet-btn" onclick="setApuestaMP(10000,this)">10.000 ⭐</button>
+        </div>
+      </div>
+      <button class="btn-gold" style="width:100%;margin-bottom:14px;" onclick="crearSalaMP()">➕ Crear Sala Nueva</button>
+      <hr style="border-color:#26304d;margin:12px 0;">
+      <p style="margin:0 0 8px;font-weight:bold;color:#ddd;">¿Tenés código de un amigo?</p>
+      <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
+        <input type="tel" id="mp-code-in" class="mp-input" maxlength="4" placeholder="0000">
+        <button class="btn-gold" style="background:var(--cyan);" onclick="unirseSalaMP()">Entrar</button>
+      </div>
+    </div>
+    <div id="mp-room" style="display:none;">
+      <small style="color:#aaa;">CÓDIGO DE SALA (Pasáselo a tu amigo):</small>
+      <div class="mp-code-box" id="mp-code-show">----</div>
+      <div id="mp-bet-info" style="color:var(--gold);font-weight:bold;font-size:0.88rem;margin-bottom:8px;"></div>
+      <div class="mp-vs">
+        <div class="mp-player">
+          <img id="mp-h-logo" src="logo1.jpg">
+          <strong id="mp-h-name" style="display:block;font-size:0.85rem;margin-top:4px;">---</strong>
+          <small id="mp-h-duo" style="color:var(--cyan);font-size:0.75rem;">---</small>
+        </div>
+        <strong style="color:var(--gold);font-size:1.3rem;">VS</strong>
+        <div class="mp-player">
+          <img id="mp-g-logo" src="logo1.jpg">
+          <strong id="mp-g-name" style="display:block;font-size:0.85rem;margin-top:4px;">Esperando...</strong>
+          <small id="mp-g-duo" style="color:#aaa;font-size:0.75rem;">---</small>
+        </div>
+      </div>
+      <button class="btn-gold" id="mp-btn-start" style="display:none;width:100%;background:var(--green);" onclick="iniciarPartidoMP()">⚔️ ¡EMPEZAR PARTIDO!</button>
+    </div>
+    <button class="btn-sell" style="margin-top:14px;" onclick="cerrarLobbyMP()">Salir</button>
   </div>
 </div>
 
@@ -396,53 +464,6 @@ document.write('<scr' + 'ipt src="' + FB_SDK + 'firebase-auth-compat.js"></scr' 
       <button class="btn-gold" id="btn-ok">Guardar en Club</button>
       <button class="btn-sell" id="btn-qsell">Vender (+<img src="estrella.png" class="coin-ico"><span id="qs-val">0</span>)</button>
     </div>
-  </div>
-</div>
-<div class="mp-modal" id="mp-modal">
-  <div class="mp-card">
-    <h2 style="margin:0 0 6px;color:var(--cyan);">🌐 MULTIJUGADOR ONLINE</h2>
-    <p id="mp-status" style="color:#bbb;font-size:0.86rem;margin:0 0 12px;">Elige crear una sala o ingresar un código</p>
-
-    <div id="mp-menu">
-      <div style="margin-bottom:10px;">
-        <small style="color:var(--gold);font-weight:bold;display:block;margin-bottom:4px;">Apuesta de Estrellas:</small>
-        <div class="bet-row" id="mp-bets">
-          <button class="bet-btn active" onclick="setApuestaMP(0,this)">Amistoso (0)</button>
-          <button class="bet-btn" onclick="setApuestaMP(1000,this)">1.000 ⭐</button>
-          <button class="bet-btn" onclick="setApuestaMP(5000,this)">5.000 ⭐</button>
-          <button class="bet-btn" onclick="setApuestaMP(10000,this)">10.000 ⭐</button>
-        </div>
-      </div>
-      <button class="btn-gold" style="width:100%;margin-bottom:14px;" onclick="crearSalaMP()">➕ Crear Sala Nueva</button>
-      <hr style="border-color:#26304d;margin:12px 0;">
-      <p style="margin:0 0 8px;font-weight:bold;color:#ddd;">¿Tenés código de un amigo?</p>
-      <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
-        <input type="tel" id="mp-code-in" class="mp-input" maxlength="4" placeholder="0000">
-        <button class="btn-gold" style="background:var(--cyan);" onclick="unirseSalaMP()">Entrar</button>
-      </div>
-    </div>
-
-    <div id="mp-room" style="display:none;">
-      <small style="color:#aaa;">CÓDIGO DE SALA (Pasáselo a tu amigo):</small>
-      <div class="mp-code-box" id="mp-code-show">----</div>
-      <div id="mp-bet-info" style="color:var(--gold);font-weight:bold;font-size:0.88rem;margin-bottom:8px;"></div>
-      <div class="mp-vs">
-        <div class="mp-player">
-          <img id="mp-h-logo" src="logo1.jpg">
-          <strong id="mp-h-name" style="display:block;font-size:0.85rem;margin-top:4px;">---</strong>
-          <small id="mp-h-duo" style="color:var(--cyan);font-size:0.75rem;">---</small>
-        </div>
-        <strong style="color:var(--gold);font-size:1.3rem;">VS</strong>
-        <div class="mp-player">
-          <img id="mp-g-logo" src="logo1.jpg">
-          <strong id="mp-g-name" style="display:block;font-size:0.85rem;margin-top:4px;">Esperando...</strong>
-          <small id="mp-g-duo" style="color:#aaa;font-size:0.75rem;">---</small>
-        </div>
-      </div>
-      <button class="btn-gold" id="mp-btn-start" style="display:none;width:100%;background:var(--green);" onclick="iniciarPartidoMP()">⚔️ ¡EMPEZAR PARTIDO!</button>
-    </div>
-
-    <button class="btn-sell" style="margin-top:14px;" onclick="cerrarLobbyMP()">Salir</button>
   </div>
 </div>
 <script>
@@ -532,18 +553,23 @@ const J = [
 {id:"dramos",n:"Diego Ramos",m:86,v:420,t:"base",p:"URUGUAY",pos:"DRV",i:"d.ramos.png",w:30},
 {id:"paraujo",n:"Pedro Araújo",m:86,v:420,t:"base",p:"PORTUGAL",pos:"DRV",i:"p.araujo.png",w:30},
 {id:"mdeus",n:"Miguel Deus",m:86,v:420,t:"base",p:"PORTUGAL",pos:"DRV",i:"m.deus.png",w:30},
+{id:"aguirre",n:"Tolito Aguirre",m:86,v:420,t:"base",p:"ARGENTINA",pos:"REV",i:"aguirreoro.png",w:30},
 {id:"jpablo",n:"J. Pablo",m:85,v:380,t:"base",p:"MEXICO",pos:"REV",i:"j.pablo.png",w:32},
 {id:"clement",n:"Clement Geens",m:85,v:380,t:"base",p:"BELGICA",pos:"REV",i:"clement.png",w:32},
 {id:"windahl",n:"Daniel Windahl",m:85,v:380,t:"base",p:"SUECIA",pos:"REV",i:"windahl.png",w:32},
 {id:"vasquez",n:"Simon Vasquez",m:85,v:380,t:"base",p:"SUECIA",pos:"DRV",i:"vasquez.png",w:32},
 {id:"tleygue",n:"Thomas Leygue",m:85,v:380,t:"base",p:"FRANCIA",pos:"REV",i:"t.leygue.png",w:32},
-{id:"bergeron",n:"Johan Bergeron",m:84,v:350,t:"base",p:"FRANCIA",pos:"DRV",i:"bergeron.png",w:35},
-{id:"bblanque",n:"Bastien Blanqué",m:84,v:350,t:"base",p:"FRANCIA",pos:"REV",i:"b.blanque.png",w:35},
 {id:"cabeza",n:"Curro Cabeza",m:85,v:400,t:"base",p:"ESPAÑA",pos:"DRV",i:"cabezaoro.png",w:32},
 {id:"castano",n:"Diego Castaño",m:85,v:400,t:"base",p:"ESPAÑA",pos:"REV",i:"castanooro.png",w:32},
 {id:"piotto",n:"Ignacio Piotto",m:85,v:400,t:"base",p:"ARGENTINA",pos:"REV",i:"piottooro.png",w:32},
 {id:"diestro",n:"Antonio Diestro",m:85,v:400,t:"base",p:"ESPAÑA",pos:"REV",i:"diestrooro.png",w:32},
+{id:"barahona",n:"Javier Barahona",m:85,v:400,t:"base",p:"ESPAÑA",pos:"DRV",i:"barahonaoro.png",w:32},
+{id:"sanyo_base",n:"Sanyo Gutiérrez (Base)",m:85,v:400,t:"base",p:"ARGENTINA",pos:"DRV",i:"sanyooro.png",w:32},
+{id:"bergeron",n:"Johan Bergeron",m:84,v:350,t:"base",p:"FRANCIA",pos:"DRV",i:"bergeron.png",w:35},
+{id:"bblanque",n:"Bastien Blanqué",m:84,v:350,t:"base",p:"FRANCIA",pos:"REV",i:"b.blanque.png",w:35},
 {id:"capra",n:"Lucho Capra",m:84,v:360,t:"base",p:"ARGENTINA",pos:"DRV",i:"capraoro.png",w:35},
+{id:"xiscogil",n:"Xisco Gil",m:84,v:360,t:"base",p:"ESPAÑA",pos:"DRV",i:"giloro.png",w:35},
+{id:"sintes",n:"Marc Sintes",m:84,v:360,t:"base",p:"ESPAÑA",pos:"REV",i:"sintesoro.png",w:35},
 {id:"goenaga",n:"Enrique Goenaga",m:83,v:320,t:"base",p:"ESPAÑA",pos:"DRV",i:"goenagaoro.png",w:38},
 {id:"mourino",n:"Federico Mouriño",m:82,v:290,t:"base",p:"ARGENTINA",pos:"DRV",i:"mourinooro.png",w:40},
 {id:"rubini",n:"J. Rubini",m:82,v:290,t:"base",p:"ARGENTINA",pos:"DRV",i:"rubinioro.png",w:40},
@@ -596,6 +622,7 @@ jmdiaz:{s:"Reflejos Sobrenaturales",d:"La mano más rápida y creativa que pisó
 plima:{s:"El Cañón de Porto Alegre",d:"Zurdo histórico, defensa de acero y compañero mítico de Belasteguín."},
 sirvent:{s:"Talento Ítalo-Argentino",d:"Versatilidad y pegada explosiva desde el revés con estilo propio."},
 capra:{s:"Zurda de Clase Mundial",d:"Control quirúrgico de la bandeja y gran visión táctica desde el drive."},
+aguirre:{s:"El Mago del Show",d:"Golpes imposibles por la espalda, salidas de pista y talento puro."},
 tapia_leg:{s:"LEGENDARY: La Magia Absoluta",d:"Versión máxima de Premier Padel: creatividad y definición nivel 99."},
 coello_leg:{s:"LEGENDARY: El Rey del Aire",d:"Versión máxima de Premier Padel: potencia aérea imparable."},
 galan_leg:{s:"LEGENDARY: Fuerza Total",d:"Versión máxima de Premier Padel: velocidad y bloqueo perfecto."},
@@ -604,6 +631,10 @@ chingo_leg:{s:"LEGENDARY: Muralla Humana",d:"Versión máxima de Premier Padel: 
 jmd_leg:{s:"LEGENDARY: Mano de Oro",d:"Versión máxima de Premier Padel: reflejos únicos en la red."},
 lebron_leg:{s:"LEGENDARY: El Lobo",d:"Versión máxima de Premier Padel: explosividad sin límites."}
 };
+
+const DB_ROOT = "https://" + "padel-packs-26-default-rtdb" + ".firebaseio.com";
+const FB_URL = DB_ROOT + "/salas";
+const DB_USERS = DB_ROOT + "/usuarios";
 
 let inv = JSON.parse(localStorage.getItem('p_inv')) || {};
 let coins = localStorage.getItem('p_coins') !== null ? parseInt(localStorage.getItem('p_coins')) : 2500;
@@ -614,532 +645,584 @@ let misCanchas = JSON.parse(localStorage.getItem('p_canchas')) || ["basicacancha
 let canchaEq = localStorage.getItem('p_cancha_eq') || "basicacancha.jpg";
 let clubData = JSON.parse(localStorage.getItem('p_club_data')) || { name: "MI CLUB", logo: "logo1.jpg", color: "#ffffff" };
 let lastDaily = parseInt(localStorage.getItem('p_daily')) || 0;
-let cartaActual = null, slotEditando = null, fClub = { pais: 'ALL', pos: 'ALL' }, fPk = { pais: 'ALL', pos: 'ALL' };
+let currentUid = null, cartaActual = null, slotEditando = null, fClub = { pais: 'ALL', pos: 'ALL' }, fPk = { pais: 'ALL', pos: 'ALL' };
 const flagImg = (p, cls="mini-flag") => FLAGS[p] ? `<img src="${FLAGS[p]}" class="${cls}" alt="${p}">` : p;
+function saveLocal() {
+  if (team.rev && !inv[team.rev]) team.rev = null;
+  if (team.drv && !inv[team.drv]) team.drv = null;
+  localStorage.setItem('p_inv', JSON.stringify(inv));
+  localStorage.setItem('p_coins', coins);
+  localStorage.setItem('p_team', JSON.stringify(team));
+  localStorage.setItem('p_wins', wins);
+  localStorage.setItem('p_rw_claimed', JSON.stringify(rwClaimed));
+  localStorage.setItem('p_canchas', JSON.stringify(misCanchas));
+  localStorage.setItem('p_cancha_eq', canchaEq);
+  document.getElementById('hdr-c').innerText = Object.keys(inv).length;
+  document.getElementById('coins-txt').innerText = coins;
+  document.getElementById('tm-wins').innerText = wins;
+}
+
 function save() {
-if (team.rev && !inv[team.rev]) team.rev = null;
-if (team.drv && !inv[team.drv]) team.drv = null;
-localStorage.setItem('p_inv', JSON.stringify(inv));
-localStorage.setItem('p_coins', coins);
-localStorage.setItem('p_team', JSON.stringify(team));
-localStorage.setItem('p_wins', wins);
-localStorage.setItem('p_rw_claimed', JSON.stringify(rwClaimed));
-localStorage.setItem('p_canchas', JSON.stringify(misCanchas));
-localStorage.setItem('p_cancha_eq', canchaEq);
-document.getElementById('hdr-c').innerText = Object.keys(inv).length;
-document.getElementById('coins-txt').innerText = coins;
-document.getElementById('tm-wins').innerText = wins;
+  saveLocal();
+  if (currentUid) {
+    const nube = { inv, coins, team, wins, rwClaimed, misCanchas, canchaEq, clubData, lastDaily, cardsCount: Object.keys(inv).length };
+    fetch(`${DB_USERS}/${currentUid}.json`, { method: 'PUT', body: JSON.stringify(nube) }).catch(()=>{});
+  }
 }
 
 window.entrarAlJuego = () => {
-document.getElementById('start-screen').classList.add('hide');
-const m = document.getElementById('bg-music');
-m.volume = 0.45;
-m.play().catch(()=>{});
+  document.getElementById('start-screen').classList.add('hide');
+  const m = document.getElementById('bg-music');
+  m.volume = 0.45;
+  m.play().catch(()=>{});
 };
 window.toggleMusic = () => {
-const m = document.getElementById('bg-music'), b = document.getElementById('btn-music');
-if (m.paused) { m.play(); b.innerText = "🔊"; }
-else { m.pause(); b.innerText = "🔇"; }
+  const m = document.getElementById('bg-music'), b = document.getElementById('btn-music');
+  if (m.paused) { m.play(); b.innerText = "🔊"; }
+  else { m.pause(); b.innerText = "🔇"; }
 };
 
 function aplicarPerfil() {
-document.getElementById('hdr-logo').src = clubData.logo;
-document.getElementById('start-logo').src = clubData.logo;
-const bLogo = document.getElementById('back-card-logo');
-if (bLogo) bLogo.src = clubData.logo;
-document.getElementById('hdr-club-name').innerText = clubData.name;
+  document.getElementById('hdr-logo').src = clubData.logo;
+  document.getElementById('start-logo').src = clubData.logo;
+  const bLogo = document.getElementById('back-card-logo');
+  if (bLogo) bLogo.src = clubData.logo;
+  document.getElementById('hdr-club-name').innerText = clubData.name;
 }
 
 function crearFiltrosPais() {
-const paises = ['ALL', ...Object.keys(FLAGS)];
-['club-pais-bar', 'pk-pais-bar'].forEach((barId, idx) => {
-const bar = document.getElementById(barId);
-bar.innerHTML = paises.map(p => `<button class="f-btn ${p==='ALL'?'active':''}" id="${idx===0?'cl':'pk'}-p-${p}" onclick="${idx===0?'setFiltroClubPais':'setFiltroPkPais'}('${p}')">${p==='ALL'?'Todos':flagImg(p)}</button>`).join('');
-});
+  const paises = ['ALL', ...Object.keys(FLAGS)];
+  ['club-pais-bar', 'pk-pais-bar'].forEach((barId, idx) => {
+    const bar = document.getElementById(barId);
+    bar.innerHTML = paises.map(p => `<button class="f-btn ${p==='ALL'?'active':''}" id="${idx===0?'cl':'pk'}-p-${p}" onclick="${idx===0?'setFiltroClubPais':'setFiltroPkPais'}('${p}')">${p==='ALL'?'Todos':flagImg(p)}</button>`).join('');
+  });
 }
 crearFiltrosPais();
 
 function setTab(id) {
-['packs','team','rewards','courts','profile','club'].forEach(t => {
-document.getElementById('v-'+t).classList.toggle('active', t===id);
-const btn = document.getElementById('t-'+t);
-if (btn) btn.classList.toggle('active', t===id);
-});
-if(id==='club') renderClub();
-if(id==='team') renderTeam();
-if(id==='rewards') renderRewards();
-if(id==='courts') renderCourts();
-if(id==='profile') renderProfile();
+  ['packs','team','rewards','tops','courts','profile','club'].forEach(t => {
+    document.getElementById('v-'+t).classList.toggle('active', t===id);
+    const btn = document.getElementById('t-'+t);
+    if (btn) btn.classList.toggle('active', t===id);
+  });
+  if(id==='club') renderClub();
+  if(id==='team') renderTeam();
+  if(id==='rewards') renderRewards();
+  if(id==='tops') renderTops('wins');
+  if(id==='courts') renderCourts();
+  if(id==='profile') renderProfile();
 }
 document.getElementById('t-packs').onclick = () => setTab('packs');
 document.getElementById('t-team').onclick = () => setTab('team');
 document.getElementById('t-rewards').onclick = () => setTab('rewards');
+document.getElementById('t-tops').onclick = () => setTab('tops');
 document.getElementById('t-courts').onclick = () => setTab('courts');
 document.getElementById('t-club').onclick = () => setTab('club');
 document.getElementById('t-profile').onclick = () => setTab('profile');
 document.getElementById('btn-bonus').onclick = () => { coins += 1000; save(); };
 
+window.renderTops = async (criterio='wins') => {
+  ['wins','coins','cards'].forEach(c => document.getElementById('top-f-'+c).classList.toggle('active', c===criterio));
+  const tl = document.getElementById('top-list');
+  tl.innerHTML = '<p style="color:var(--cyan);">Cargando Ranking Mundial...</p>';
+  try {
+    const res = await fetch(`${DB_USERS}.json`);
+    const raw = await res.json();
+    if (!raw) { tl.innerHTML = '<p style="color:#aaa;">Aún no hay clubes registrados.</p>'; return; }
+    const lista = Object.entries(raw).map(([uid, u]) => ({
+      uid,
+      name: (u.clubData && u.clubData.name) ? u.clubData.name : "MI CLUB",
+      logo: (u.clubData && u.clubData.logo) ? u.clubData.logo : "logo1.jpg",
+      wins: u.wins || 0,
+      coins: u.coins || 0,
+      cards: u.inv ? Object.keys(u.inv).length : (u.cardsCount || 0)
+    }));
+    lista.sort((a, b) => b[criterio] - a[criterio]);
+    tl.innerHTML = lista.slice(0, 25).map((u, idx) => {
+      const pos = idx + 1;
+      const medal = pos === 1 ? 'top1.png' : (pos === 2 ? 'top2.png' : (pos === 3 ? 'top3.png' : 'alltops.png'));
+      const rankCls = pos <= 3 ? `rank-${pos}` : '';
+      const esMio = u.uid === currentUid;
+      const statTxt = criterio === 'wins' ? `🏆 ${u.wins} Victorias` : (criterio === 'coins' ? `⭐ ${u.coins.toLocaleString()}` : `🃏 ${u.cards}/97 Cartas`);
+      return `<div class="top-row ${rankCls}">
+        <div style="display:flex;align-items:center;gap:10px;text-align:left;">
+          <img src="${medal}" class="top-medal">
+          <img src="${u.logo}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
+          <div>
+            <strong style="color:${esMio?'var(--green)':'#fff'};font-size:0.95rem;">#${pos} ${u.name} ${esMio?'(TÚ)':''}</strong>
+            <small style="color:#aaa;display:block;">🏆 ${u.wins} • ⭐ ${u.coins} • 🃏 ${u.cards}</small>
+          </div>
+        </div>
+        <span style="background:rgba(255,215,0,0.15);border:1px solid var(--gold);color:var(--gold);padding:4px 10px;border-radius:10px;font-weight:900;font-size:0.82rem;">${statTxt}</span>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    tl.innerHTML = '<p style="color:#ff5252;">Error al cargar el Ranking.</p>';
+  }
+};
+
 window.animarNodoNivel = (el) => {
-el.classList.remove('tapped');
-void el.offsetWidth;
-el.classList.add('tapped');
-setTimeout(() => el.classList.remove('tapped'), 450);
+  el.classList.remove('tapped');
+  void el.offsetWidth;
+  el.classList.add('tapped');
+  setTimeout(() => el.classList.remove('tapped'), 450);
 };
 
 window.jugarNivel = (lvl) => {
-const r = REWARDS_MAP.find(x => x.lvl === lvl);
-if (!r) return;
-if (lvl > 1 && !rwClaimed.includes(lvl - 1)) {
-  alert("🔒 Primero debes ganar y reclamar el Nivel " + (lvl - 1) + ".");
-  return;
-}
-renderTeam();
-jugarPartido(r.title, r.power, r.type === 'coins' ? r.val : (r.type === 'both' ? r.val : 0), r.rival, r);
+  const r = REWARDS_MAP.find(x => x.lvl === lvl);
+  if (!r) return;
+  if (lvl > 1 && !rwClaimed.includes(lvl - 1)) {
+    alert("🔒 Primero debes ganar y reclamar el Nivel " + (lvl - 1) + ".");
+    return;
+  }
+  renderTeam();
+  jugarPartido(r.title, r.power, r.type === 'coins' ? r.val : (r.type === 'both' ? r.val : 0), r.rival, r);
 };
 
 function renderRewards() {
-const rl = document.getElementById('road-list'); rl.innerHTML = '';
-REWARDS_MAP.forEach(r => {
-const done = rwClaimed.includes(r.lvl);
-const unlocked = r.lvl === 1 || rwClaimed.includes(r.lvl - 1);
-rl.innerHTML += `<div class="road-node ${done?'done':(unlocked?'unlocked':'')}" onclick="animarNodoNivel(this)">
-  <div style="display:flex;align-items:center;gap:10px;text-align:left;">
-    <div class="lvl-badge">${done?'✓':r.lvl}</div>
-    <div>
-      <strong class="lvl-title-glow">${r.title}</strong>
-      <small style="color:#aaa;display:block;margin-top:2px;">Rival: ${r.rival} • Poder: ${r.power}</small>
-    </div>
-  </div>
-  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-    <div class="rw-preview"><img src="${r.rwImg}"><span style="font-size:0.78rem;font-weight:bold;color:var(--gold);">${r.rwTxt}</span></div>
-    ${done ? '<span style="color:var(--green);font-weight:900;font-size:0.8rem;">✅ COMPLETADO</span>' :
-      (unlocked ? `<button class="btn-gold" style="padding:6px 16px;font-size:0.82rem;" onclick="event.stopPropagation();jugarNivel(${r.lvl})">⚔️ JUGAR</button>` :
-      '<span style="color:#777;font-size:0.78rem;font-weight:bold;">🔒 BLOQUEADO</span>')}
-  </div>
-</div>`;
-});
+  const rl = document.getElementById('road-list'); rl.innerHTML = '';
+  REWARDS_MAP.forEach(r => {
+    const done = rwClaimed.includes(r.lvl);
+    const unlocked = r.lvl === 1 || rwClaimed.includes(r.lvl - 1);
+    rl.innerHTML += `<div class="road-node ${done?'done':(unlocked?'unlocked':'')}" onclick="animarNodoNivel(this)">
+      <div style="display:flex;align-items:center;gap:10px;text-align:left;">
+        <div class="lvl-badge">${done?'✓':r.lvl}</div>
+        <div>
+          <strong class="lvl-title-glow">${r.title}</strong>
+          <small style="color:#aaa;display:block;margin-top:2px;">Rival: ${r.rival} • Poder: ${r.power}</small>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="rw-preview"><img src="${r.rwImg}"><span style="font-size:0.78rem;font-weight:bold;color:var(--gold);">${r.rwTxt}</span></div>
+        ${done ? '<span style="color:var(--green);font-weight:900;font-size:0.8rem;">✅ COMPLETADO</span>' :
+          (unlocked ? `<button class="btn-gold" style="padding:6px 16px;font-size:0.82rem;" onclick="event.stopPropagation();jugarNivel(${r.lvl})">⚔️ JUGAR</button>` :
+          '<span style="color:#777;font-size:0.78rem;font-weight:bold;">🔒 BLOQUEADO</span>')}
+      </div>
+    </div>`;
+  });
 }
 function renderProfile() {
-document.getElementById('in-club-name').value = clubData.name;
-document.getElementById('in-dot-color').value = clubData.color;
-const ll = document.getElementById('logos-list'); ll.innerHTML = '';
-LOGOS.forEach(l => {
-ll.innerHTML += `<img src="${l}" class="logo-opt ${clubData.logo===l?'selected':''}" onclick="selLogo('${l}',this)">`;
-});
+  document.getElementById('in-club-name').value = clubData.name;
+  document.getElementById('in-dot-color').value = clubData.color;
+  const ll = document.getElementById('logos-list'); ll.innerHTML = '';
+  LOGOS.forEach(l => {
+    ll.innerHTML += `<img src="${l}" class="logo-opt ${clubData.logo===l?'selected':''}" onclick="selLogo('${l}',this)">`;
+  });
 }
 window.selLogo = (l, el) => {
-clubData.logo = l;
-document.querySelectorAll('.logo-opt').forEach(img => img.classList.remove('selected'));
-el.classList.add('selected');
+  clubData.logo = l;
+  document.querySelectorAll('.logo-opt').forEach(img => img.classList.remove('selected'));
+  el.classList.add('selected');
 };
 window.guardarPerfil = () => {
-const n = document.getElementById('in-club-name').value.trim();
-clubData.name = n ? n.toUpperCase() : "MI CLUB";
-clubData.color = document.getElementById('in-dot-color').value;
-localStorage.setItem('p_club_data', JSON.stringify(clubData));
-aplicarPerfil();
-alert("✅ ¡Club guardado! Tu equipo ahora se llama " + clubData.name);
+  const n = document.getElementById('in-club-name').value.trim();
+  clubData.name = n ? n.toUpperCase() : "MI CLUB";
+  clubData.color = document.getElementById('in-dot-color').value;
+  localStorage.setItem('p_club_data', JSON.stringify(clubData));
+  aplicarPerfil();
+  save();
+  alert("✅ ¡Club guardado! Tu equipo ahora se llama " + clubData.name);
 };
 
 function renderCourts() {
-const cg = document.getElementById('courts-grid'); cg.innerHTML = '';
-CANCHAS.forEach(c => {
-const rwNivel = REWARDS_MAP.find(r => r.val === c.i || r.court === c.i);
-const tiene = c.excl ? (rwNivel && rwClaimed.includes(rwNivel.lvl)) : misCanchas.includes(c.i);
-if (!tiene && canchaEq === c.i) canchaEq = "basicacancha.jpg";
-const eq = canchaEq === c.i;
-let btn = '';
-if (eq) btn = '<button class="btn-gold" style="background:var(--green);">✅ Equipada</button>';
-else if (tiene) btn = `<button class="btn-gold" onclick="equiparCancha('${c.i}')">Equipar</button>`;
-else if (c.excl) btn = `<button class="btn-gold" style="background:#333;color:#aaa;cursor:not-allowed;">🔒 Nivel ${rwNivel ? rwNivel.lvl : '?'}</button>`;
-else btn = `<button class="btn-gold" onclick="comprarCancha('${c.i}',${c.p})">Comprar <img src="estrella.png" class="coin-ico">${c.p}</button>`;
-cg.innerHTML += `<div class="slot" style="width:190px;border:2px solid ${eq?'var(--green)':'#2a3147'};">
-<img src="${c.i}" class="card-img">
-<strong style="margin:8px 0;">${c.n}</strong>${btn}
-</div>`;
-});
+  const cg = document.getElementById('courts-grid'); cg.innerHTML = '';
+  CANCHAS.forEach(c => {
+    const rwNivel = REWARDS_MAP.find(r => r.val === c.i || r.court === c.i);
+    const tiene = c.excl ? (rwNivel && rwClaimed.includes(rwNivel.lvl)) : misCanchas.includes(c.i);
+    if (!tiene && canchaEq === c.i) canchaEq = "basicacancha.jpg";
+    const eq = canchaEq === c.i;
+    let btn = '';
+    if (eq) btn = '<button class="btn-gold" style="background:var(--green);">✅ Equipada</button>';
+    else if (tiene) btn = `<button class="btn-gold" onclick="equiparCancha('${c.i}')">Equipar</button>`;
+    else if (c.excl) btn = `<button class="btn-gold" style="background:#333;color:#aaa;cursor:not-allowed;">🔒 Nivel ${rwNivel ? rwNivel.lvl : '?'}</button>`;
+    else btn = `<button class="btn-gold" onclick="comprarCancha('${c.i}',${c.p})">Comprar <img src="estrella.png" class="coin-ico">${c.p}</button>`;
+    cg.innerHTML += `<div class="slot" style="width:190px;border:2px solid ${eq?'var(--green)':'#2a3147'};">
+    <img src="${c.i}" class="card-img">
+    <strong style="margin:8px 0;">${c.n}</strong>${btn}
+    </div>`;
+  });
 }
 window.comprarCancha = (img, precio) => {
-if (coins < precio) { alert("Te faltan monedas (cuesta " + precio + ")."); return; }
-coins -= precio; misCanchas.push(img); canchaEq = img; save(); renderCourts();
+  if (coins < precio) { alert("Te faltan monedas (cuesta " + precio + ")."); return; }
+  coins -= precio; misCanchas.push(img); canchaEq = img; save(); renderCourts();
 };
 window.equiparCancha = (img) => {
-const c = CANCHAS.find(x => x.i === img);
-if (c && c.excl) {
-  const rwNivel = REWARDS_MAP.find(r => r.val === img || r.court === img);
-  if (!rwNivel || !rwClaimed.includes(rwNivel.lvl)) {
-    alert("🔒 Primero gana y reclama el Nivel " + (rwNivel ? rwNivel.lvl : '') + ".");
-    return;
+  const c = CANCHAS.find(x => x.i === img);
+  if (c && c.excl) {
+    const rwNivel = REWARDS_MAP.find(r => r.val === img || r.court === img);
+    if (!rwNivel || !rwClaimed.includes(rwNivel.lvl)) {
+      alert("🔒 Primero gana y reclama el Nivel " + (rwNivel ? rwNivel.lvl : '') + ".");
+      return;
+    }
   }
-}
-canchaEq = img; save(); renderCourts();
+  canchaEq = img; save(); renderCourts();
 };
 
 window.setFiltroClubPais = (val) => {
-fClub.pais = val;
-['ALL', ...Object.keys(FLAGS)].forEach(p => { const b = document.getElementById('cl-p-'+p); if(b) b.classList.toggle('active', fClub.pais === p); });
-renderClub();
+  fClub.pais = val;
+  ['ALL', ...Object.keys(FLAGS)].forEach(p => { const b = document.getElementById('cl-p-'+p); if(b) b.classList.toggle('active', fClub.pais === p); });
+  renderClub();
 };
 window.setFiltroClubPos = (val) => {
-fClub.pos = val;
-['ALL','REV','DRV'].forEach(pos => document.getElementById('cl-pos-'+pos).classList.toggle('active', fClub.pos === pos));
-renderClub();
+  fClub.pos = val;
+  ['ALL','REV','DRV'].forEach(pos => document.getElementById('cl-pos-'+pos).classList.toggle('active', fClub.pos === pos));
+  renderClub();
 };
 function renderClub() {
-const g = document.getElementById('grid'); g.innerHTML = '';
-J.filter(x => (fClub.pais === 'ALL' || x.p === fClub.pais) && (fClub.pos === 'ALL' || x.pos === fClub.pos)).sort((a,b)=>b.m-a.m).forEach(x => {
-const c = inv[x.id] || 0;
-g.innerHTML += `<div class="slot ${c?'':'locked'}">
-${c>1?`<div class="cnt">x${c}</div>`:''}
-<img src="${x.i}" class="card-img" style="${c>0?'cursor:pointer;':''}" onclick="${c>0?`verCarta('${x.id}')`:''}">
-<div style="margin-top:6px;font-weight:bold;">${c?x.n:'???'}</div>
-<small style="color:#aaa;">${x.pos} • ${flagImg(x.p)}</small>
-${c>0?`<button class="btn-mini-sell" onclick="venderUna('${x.id}')">Vender (+<img src="estrella.png" class="coin-ico">${x.v})</button>`:''}
-</div>`;
-});
+  const g = document.getElementById('grid'); g.innerHTML = '';
+  J.filter(x => (fClub.pais === 'ALL' || x.p === fClub.pais) && (fClub.pos === 'ALL' || x.pos === fClub.pos)).sort((a,b)=>b.m-a.m).forEach(x => {
+    const c = inv[x.id] || 0;
+    g.innerHTML += `<div class="slot ${c?'':'locked'}">
+    ${c>1?`<div class="cnt">x${c}</div>`:''}
+    <img src="${x.i}" class="card-img" style="${c>0?'cursor:pointer;':''}" onclick="${c>0?`verCarta('${x.id}')`:''}">
+    <div style="margin-top:6px;font-weight:bold;">${c?x.n:'???'}</div>
+    <small style="color:#aaa;">${x.pos} • ${flagImg(x.p)}</small>
+    ${c>0?`<button class="btn-mini-sell" onclick="venderUna('${x.id}')">Vender (+<img src="estrella.png" class="coin-ico">${x.v})</button>`:''}
+    </div>`;
+  });
 }
 window.verCarta = (id) => {
-const j = J.find(x => x.id === id);
-const info = BIO[id] || { s: "Jugador Profesional", d: "Integrante oficial del circuito internacional con gran nivel en cancha." };
-document.getElementById('bio-img').src = j.i;
-document.getElementById('bio-tier').innerText = j.t.toUpperCase() + " • MEDIA " + j.m;
-document.getElementById('bio-name').innerText = j.n;
-document.getElementById('bio-sub').innerHTML = `${flagImg(j.p)} ${j.p}  |  Posición: ${j.pos}`;
-document.getElementById('bio-skill').innerText = info.s;
-document.getElementById('bio-desc').innerText = info.d;
-document.getElementById('bio-modal').classList.add('active');
+  const j = J.find(x => x.id === id);
+  const info = BIO[id] || { s: "Jugador Profesional", d: "Integrante oficial del circuito internacional con gran nivel en cancha." };
+  document.getElementById('bio-img').src = j.i;
+  document.getElementById('bio-tier').innerText = j.t.toUpperCase() + " • MEDIA " + j.m;
+  document.getElementById('bio-name').innerText = j.n;
+  document.getElementById('bio-sub').innerHTML = `${flagImg(j.p)} ${j.p}  |  Posición: ${j.pos}`;
+  document.getElementById('bio-skill').innerText = info.s;
+  document.getElementById('bio-desc').innerText = info.d;
+  document.getElementById('bio-modal').classList.add('active');
 };
 function renderTeam() {
-const pRev = J.find(x => x.id === team.rev), pDrv = J.find(x => x.id === team.drv);
-document.getElementById('slot-rev').innerHTML = pRev ? `<img src="${pRev.i}"><strong style="margin-top:6px;">${pRev.n} (${pRev.pos})</strong>` : `<h3 style="color:#90caf9;margin:0;">REVÉS (REV)</h3><p style="font-size:0.85rem;color:#ddd;">Toca para elegir</p>`;
-document.getElementById('slot-drv').innerHTML = pDrv ? `<img src="${pDrv.i}"><strong style="margin-top:6px;">${pDrv.n} (${pDrv.pos})</strong>` : `<h3 style="color:#90caf9;margin:0;">DRIVE (DRV)</h3><p style="font-size:0.85rem;color:#ddd;">Toca para elegir</p>`;
-let chem = 0, det = [];
-if (pRev) { if (pRev.pos === 'REV') { chem += 25; det.push("✅ Revés en su lado (+25)"); } else { chem += 5; det.push("⚠️ Drive en Revés (+5)"); } }
-if (pDrv) { if (pDrv.pos === 'DRV') { chem += 25; det.push("✅ Drive en su lado (+25)"); } else { chem += 5; det.push("⚠️ Revés en Drive (+5)"); } }
-if (pRev && pDrv) {
-  if (pRev.id === pDrv.id) { chem = 0; det = ["❌ No puedes repetir el mismo jugador"]; }
-  else {
-    const duo = (pRev.n + " " + pDrv.n).toLowerCase();
-    const esParejaReal =
-      (duo.includes("tapia") && duo.includes("coello")) ||
-      (duo.includes("galán") && (duo.includes("chingotto") || duo.includes("lebrón"))) ||
-      (duo.includes("lebrón") && duo.includes("augsburger")) ||
-      (duo.includes("stupaczuk") && (duo.includes("di nenno") || duo.includes("yanguas"))) ||
-      (duo.includes("navarro") && (duo.includes("yanguas") || duo.includes("di nenno") || duo.includes("sanyo"))) ||
-      (duo.includes("nieto") && (duo.includes("sanz") || duo.includes("yanguas"))) ||
-      (duo.includes("tello") && (duo.includes("chingotto") || duo.includes("libaak") || duo.includes("alfonso"))) ||
-      (duo.includes("bela") && (duo.includes("lima") || duo.includes("díaz") || duo.includes("sanyo"))) ||
-      (duo.includes("bergamini") && duo.includes("campagnolo")) ||
-      (duo.includes("sirvent") && (duo.includes("perino") || duo.includes("abbate") || duo.includes("domínguez"))) ||
-      (duo.includes("perino") && duo.includes("abbate")) ||
-      (duo.includes("windahl") && duo.includes("vasquez")) ||
-      (duo.includes("araújo") && duo.includes("deus")) ||
-      (duo.includes("leygue") && (duo.includes("blanqué") || duo.includes("bergeron"))) ||
-      (duo.includes("jofre") && duo.includes("ayats"));
-    if (esParejaReal) {
-      chem += 50;
-      det.push("🔥 ¡Pareja Oficial del Circuito! (+50)");
-    } else {
-      if (pRev.p === pDrv.p) { chem += 30; det.push(`✅ Mismo país: ${pRev.p} (+30)`); }
-      if (pRev.t === pDrv.t) { chem += 20; det.push("✅ Misma categoría (+20)"); }
+  const pRev = J.find(x => x.id === team.rev), pDrv = J.find(x => x.id === team.drv);
+  document.getElementById('slot-rev').innerHTML = pRev ? `<img src="${pRev.i}"><strong style="margin-top:6px;">${pRev.n} (${pRev.pos})</strong>` : `<h3 style="color:#90caf9;margin:0;">REVÉS (REV)</h3><p style="font-size:0.85rem;color:#ddd;">Toca para elegir</p>`;
+  document.getElementById('slot-drv').innerHTML = pDrv ? `<img src="${pDrv.i}"><strong style="margin-top:6px;">${pDrv.n} (${pDrv.pos})</strong>` : `<h3 style="color:#90caf9;margin:0;">DRIVE (DRV)</h3><p style="font-size:0.85rem;color:#ddd;">Toca para elegir</p>`;
+  let chem = 0, det = [];
+  if (pRev) { if (pRev.pos === 'REV') { chem += 25; det.push("✅ Revés en su lado (+25)"); } else { chem += 5; det.push("⚠️ Drive en Revés (+5)"); } }
+  if (pDrv) { if (pDrv.pos === 'DRV') { chem += 25; det.push("✅ Drive en su lado (+25)"); } else { chem += 5; det.push("⚠️ Revés en Drive (+5)"); } }
+  if (pRev && pDrv) {
+    if (pRev.id === pDrv.id) { chem = 0; det = ["❌ No puedes repetir el mismo jugador"]; }
+    else {
+      const duo = (pRev.n + " " + pDrv.n).toLowerCase();
+      const esParejaReal =
+        (duo.includes("tapia") && duo.includes("coello")) ||
+        (duo.includes("galán") && (duo.includes("chingotto") || duo.includes("lebrón"))) ||
+        (duo.includes("lebrón") && duo.includes("augsburger")) ||
+        (duo.includes("stupaczuk") && (duo.includes("di nenno") || duo.includes("yanguas"))) ||
+        (duo.includes("navarro") && (duo.includes("yanguas") || duo.includes("di nenno") || duo.includes("sanyo"))) ||
+        (duo.includes("nieto") && (duo.includes("sanz") || duo.includes("yanguas"))) ||
+        (duo.includes("tello") && (duo.includes("chingotto") || duo.includes("libaak") || duo.includes("alfonso"))) ||
+        (duo.includes("aguirre") && duo.includes("alfonso")) ||
+        (duo.includes("piotto") && duo.includes("barahona")) ||
+        (duo.includes("chozas") && (duo.includes("jiménez") || duo.includes("alonso"))) ||
+        (duo.includes("bela") && (duo.includes("lima") || duo.includes("díaz") || duo.includes("sanyo"))) ||
+        (duo.includes("bergamini") && duo.includes("campagnolo")) ||
+        (duo.includes("sirvent") && (duo.includes("perino") || duo.includes("abbate") || duo.includes("domínguez"))) ||
+        (duo.includes("perino") && duo.includes("abbate")) ||
+        (duo.includes("windahl") && duo.includes("vasquez")) ||
+        (duo.includes("araújo") && duo.includes("deus")) ||
+        (duo.includes("leygue") && (duo.includes("blanqué") || duo.includes("bergeron"))) ||
+        (duo.includes("jofre") && duo.includes("ayats"));
+      if (esParejaReal) {
+        chem += 50;
+        det.push("🔥 ¡Pareja Oficial del Circuito! (+50)");
+      } else {
+        if (pRev.p === pDrv.p) { chem += 30; det.push(`✅ Mismo país: ${pRev.p} (+30)`); }
+        if (pRev.t === pDrv.t) { chem += 20; det.push("✅ Misma categoría (+20)"); }
+      }
     }
   }
-}
-if (chem > 100) chem = 100;
-const media = (pRev && pDrv) ? Math.round((pRev.m + pDrv.m)/2) : (pRev ? pRev.m : (pDrv ? pDrv.m : 0));
-document.getElementById('tm-rat').innerText = media;
-document.getElementById('tm-chem').innerText = chem;
-document.getElementById('tm-tot').innerText = media + Math.round(chem / 10);
-document.getElementById('chem-txt').innerText = chem + "%";
-document.getElementById('chem-bar').style.background = chem >= 80 ? "#00e676" : (chem >= 50 ? "#ffd700" : "#ff5252");
-document.getElementById('chem-desc').innerText = det.join(" | ");
+  if (chem > 100) chem = 100;
+  const media = (pRev && pDrv) ? Math.round((pRev.m + pDrv.m)/2) : (pRev ? pRev.m : (pDrv ? pDrv.m : 0));
+  document.getElementById('tm-rat').innerText = media;
+  document.getElementById('tm-chem').innerText = chem;
+  document.getElementById('tm-tot').innerText = media + Math.round(chem / 10);
+  document.getElementById('chem-txt').innerText = chem + "%";
+  document.getElementById('chem-bar').style.background = chem >= 80 ? "#00e676" : (chem >= 50 ? "#ffd700" : "#ff5252");
+  document.getElementById('chem-desc').innerText = det.join(" | ");
 }
 
 window.setFiltroPkPais = (val) => {
-fPk.pais = val;
-['ALL', ...Object.keys(FLAGS)].forEach(p => { const b = document.getElementById('pk-p-'+p); if(b) b.classList.toggle('active', fPk.pais === p); });
-renderPicker();
+  fPk.pais = val;
+  ['ALL', ...Object.keys(FLAGS)].forEach(p => { const b = document.getElementById('pk-p-'+p); if(b) b.classList.toggle('active', fPk.pais === p); });
+  renderPicker();
 };
 window.setFiltroPkPos = (val) => {
-fPk.pos = val;
-['ALL','REV','DRV'].forEach(pos => document.getElementById('pk-pos-'+pos).classList.toggle('active', fPk.pos === pos));
-renderPicker();
+  fPk.pos = val;
+  ['ALL','REV','DRV'].forEach(pos => document.getElementById('pk-pos-'+pos).classList.toggle('active', fPk.pos === pos));
+  renderPicker();
 };
 function renderPicker() {
-const pg = document.getElementById('picker-grid'); pg.innerHTML = '';
-const disp = J.filter(x => inv[x.id] > 0 && (fPk.pais === 'ALL' || x.p === fPk.pais) && (fPk.pos === 'ALL' || x.pos === fPk.pos)).sort((a,b)=>b.m-a.m);
-if (!disp.length) { pg.innerHTML = '<p style="color:#aaa;grid-column:1/-1;">No tienes cartas con ese filtro.</p>'; return; }
-disp.forEach(x => { pg.innerHTML += `<div class="slot" style="cursor:pointer;" onclick="elegirJugador('${x.id}')"><img src="${x.i}" class="card-img"><div style="margin-top:6px;font-weight:bold;">${x.n}</div><small style="color:var(--gold);">${x.pos} • ${flagImg(x.p)}</small></div>`; });
+  const pg = document.getElementById('picker-grid'); pg.innerHTML = '';
+  const disp = J.filter(x => inv[x.id] > 0 && (fPk.pais === 'ALL' || x.p === fPk.pais) && (fPk.pos === 'ALL' || x.pos === fPk.pos)).sort((a,b)=>b.m-a.m);
+  if (!disp.length) { pg.innerHTML = '<p style="color:#aaa;grid-column:1/-1;">No tienes cartas con ese filtro.</p>'; return; }
+  disp.forEach(x => { pg.innerHTML += `<div class="slot" style="cursor:pointer;" onclick="elegirJugador('${x.id}')"><img src="${x.i}" class="card-img"><div style="margin-top:6px;font-weight:bold;">${x.n}</div><small style="color:var(--gold);">${x.pos} • ${flagImg(x.p)}</small></div>`; });
 }
 window.abrirSelector = (lado) => {
-slotEditando = lado;
-if (!Object.keys(inv).length) { alert("¡Abre algunos sobres primero!"); return; }
-fPk = { pais: 'ALL', pos: lado.toUpperCase() };
-setFiltroPkPais('ALL');
-setFiltroPkPos(lado.toUpperCase());
-document.getElementById('picker').classList.add('active');
+  slotEditando = lado;
+  if (!Object.keys(inv).length) { alert("¡Abre algunos sobres primero!"); return; }
+  fPk = { pais: 'ALL', pos: lado.toUpperCase() };
+  setFiltroPkPais('ALL');
+  setFiltroPkPos(lado.toUpperCase());
+  document.getElementById('picker').classList.add('active');
 };
 window.elegirJugador = (id) => { team[slotEditando] = id; save(); document.getElementById('picker').classList.remove('active'); renderTeam(); };
 window.venderUna = (id) => { const j = J.find(x => x.id === id); if (!inv[id]) return; inv[id]--; if (inv[id] <= 0) delete inv[id]; coins += j.v; save(); renderClub(); };
 document.getElementById('btn-sell-dups').onclick = () => {
-let g = 0; for (let id in inv) { if (inv[id] > 1) { g += (inv[id]-1)*J.find(x=>x.id===id).v; inv[id] = 1; } }
-if (g > 0) { coins += g; save(); renderClub(); alert("¡Vendiste repetidas por " + g + " estrellas!"); } else alert("No tienes repetidas.");
+  let g = 0; for (let id in inv) { if (inv[id] > 1) { g += (inv[id]-1)*J.find(x=>x.id===id).v; inv[id] = 1; } }
+  if (g > 0) { coins += g; save(); renderClub(); alert("¡Vendiste repetidas por " + g + " estrellas!"); } else alert("No tienes repetidas.");
 };
 function lanzarConfeti() {
-const colores = ['#ffd700', '#00e5ff', '#00e676', '#e040fb', '#ffffff'];
-for (let i = 0; i < 55; i++) {
-const c = document.createElement('div');
-c.className = 'confetti';
-c.style.left = Math.random() * 100 + 'vw';
-c.style.background = colores[Math.floor(Math.random() * colores.length)];
-c.style.animationDuration = (Math.random() * 1.8 + 1.2) + 's';
-document.body.appendChild(c);
-setTimeout(() => c.remove(), 3000);
-}
+  const colores = ['#ffd700', '#00e5ff', '#00e676', '#e040fb', '#ffffff'];
+  for (let i = 0; i < 55; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colores[Math.floor(Math.random() * colores.length)];
+    c.style.animationDuration = (Math.random() * 1.8 + 1.2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
 }
 
 const PELOTEOS_MID = [
-{ p1:[56,30], p2:[58,64], r1:[34,32], r2:[36,68], b:[34,32], tipo:"normal", tag:"¡VOLEA!", t:"⚡ ¡Volea cruzada rápida en la red!" },
-{ p1:[66,34], p2:[64,66], r1:[40,36], r2:[38,64], b:[66,34], tipo:"vibora", tag:"¡BANDEJA!", t:"🎯 ¡Bandeja profunda al rincón del revés!" },
-{ p1:[64,36], p2:[66,68], r1:[38,32], r2:[40,68], b:[66,68], tipo:"vibora", tag:"¡BANDEJA!", t:"🎯 ¡Bandeja cruzada buscando la doble pared!" },
-{ p1:[82,28], p2:[78,66], r1:[54,34], r2:[52,66], b:[24,72], tipo:"lob", tag:"¡GLOBO!", t:"🎈 ¡Globo milimétrico por encima del rival!" },
-{ p1:[55,44], p2:[55,60], r1:[46,42], r2:[46,58], b:[48,50], tipo:"normal", tag:"¡CHIQUITA!", t:"🪶 ¡Chiquita suave a los pies en la malla!" },
-{ p1:[84,70], p2:[68,35], r1:[36,30], r2:[38,68], b:[36,30], tipo:"normal", tag:"¡CONTRAPARED!", t:"🧱 ¡Contrapared defensiva desde el fondo!" }
+  { p1:[56,30], p2:[58,64], r1:[34,32], r2:[36,68], b:[34,32], tipo:"normal", tag:"¡VOLEA!", t:"⚡ ¡Volea cruzada rápida en la red!" },
+  { p1:[66,34], p2:[64,66], r1:[40,36], r2:[38,64], b:[66,34], tipo:"vibora", tag:"¡BANDEJA!", t:"🎯 ¡Bandeja profunda al rincón del revés!" },
+  { p1:[64,36], p2:[66,68], r1:[38,32], r2:[40,68], b:[66,68], tipo:"vibora", tag:"¡BANDEJA!", t:"🎯 ¡Bandeja cruzada buscando la doble pared!" },
+  { p1:[82,28], p2:[78,66], r1:[54,34], r2:[52,66], b:[24,72], tipo:"lob", tag:"¡GLOBO!", t:"🎈 ¡Globo milimétrico por encima del rival!" },
+  { p1:[55,44], p2:[55,60], r1:[46,42], r2:[46,58], b:[48,50], tipo:"normal", tag:"¡CHIQUITA!", t:"🪶 ¡Chiquita suave a los pies en la malla!" },
+  { p1:[84,70], p2:[68,35], r1:[36,30], r2:[38,68], b:[36,30], tipo:"normal", tag:"¡CONTRAPARED!", t:"🧱 ¡Contrapared defensiva desde el fondo!" }
 ];
-
 const JUGADAS_WIN = [
-{ p1:[55,46], p2:[58,66], r1:[18,28], r2:[20,72], b:[12,86], tipo:"smash", tag:"¡POR TRES (x3)!", t:"🔥 ¡REMATE POR TRES IMPARABLE! ¡PUNTO!" },
-{ p1:[54,36], p2:[56,62], r1:[24,30], r2:[24,70], b:[6,52], tipo:"smash", tag:"¡POR CUATRO (x4)!", t:"🚀 ¡LA SACA POR CUATRO POR EL FONDO! ¡PUNTO!" },
-{ p1:[62,65], p2:[58,36], r1:[19,25], r2:[24,62], b:[18,22], tipo:"vibora", tag:"¡VÍBORA!", t:"🐍 ¡VÍBORA VENENOSA AL RINCÓN IZQUIERDO!" },
-{ p1:[58,34], p2:[62,66], r1:[24,38], r2:[19,75], b:[18,78], tipo:"vibora", tag:"¡VÍBORA!", t:"🐍 ¡VÍBORA CRUZADA A LA REJA DERECHA!" },
-{ p1:[64,32], p2:[60,64], r1:[22,28], r2:[25,68], b:[20,76], tipo:"vibora", tag:"¡BANDEJA!", t:"🎯 ¡BANDEJA DEFINITORIA QUE NO LEVANTAN!" },
-{ p1:[53,34], p2:[54,58], r1:[22,30], r2:[20,70], b:[48,68], tipo:"normal", tag:"¡DORMILONA!", t:"🪶 ¡DORMILONA SUAVE EN LA RED! ¡NO LLEGAN!" },
-{ p1:[56,48], p2:[56,54], r1:[28,22], r2:[28,78], b:[26,50], tipo:"smash", tag:"¡RULO A LA REJA!", t:"⚡ ¡RULO ABIERTO A LA REJA IMPOSIBLE!" }
+  { p1:[55,46], p2:[58,66], r1:[18,28], r2:[20,72], b:[12,86], tipo:"smash", tag:"¡POR TRES (x3)!", t:"🔥 ¡REMATE POR TRES IMPARABLE! ¡PUNTO!" },
+  { p1:[54,36], p2:[56,62], r1:[24,30], r2:[24,70], b:[6,52], tipo:"smash", tag:"¡POR CUATRO (x4)!", t:"🚀 ¡LA SACA POR CUATRO POR EL FONDO! ¡PUNTO!" },
+  { p1:[62,65], p2:[58,36], r1:[19,25], r2:[24,62], b:[18,22], tipo:"vibora", tag:"¡VÍBORA!", t:"🐍 ¡VÍBORA VENENOSA AL RINCÓN IZQUIERDO!" },
+  { p1:[58,34], p2:[62,66], r1:[24,38], r2:[19,75], b:[18,78], tipo:"vibora", tag:"¡VÍBORA!", t:"🐍 ¡VÍBORA CRUZADA A LA REJA DERECHA!" },
+  { p1:[64,32], p2:[60,64], r1:[22,28], r2:[25,68], b:[20,76], tipo:"vibora", tag:"¡BANDEJA!", t:"🎯 ¡BANDEJA DEFINITORIA QUE NO LEVANTAN!" },
+  { p1:[53,34], p2:[54,58], r1:[22,30], r2:[20,70], b:[48,68], tipo:"normal", tag:"¡DORMILONA!", t:"🪶 ¡DORMILONA SUAVE EN LA RED! ¡NO LLEGAN!" },
+  { p1:[56,48], p2:[56,54], r1:[28,22], r2:[28,78], b:[26,50], tipo:"smash", tag:"¡RULO A LA REJA!", t:"⚡ ¡RULO ABIERTO A LA REJA IMPOSIBLE!" }
 ];
-
 const JUGADAS_LOSE = [
-{ p1:[82,28], p2:[80,72], r1:[44,46], r2:[42,65], b:[86,28], tipo:"smash", tag:"¡BAJADA RIVAL!", t:"💥 ¡Bajada de pared imparable del rival!" },
-{ p1:[85,35], p2:[85,65], r1:[46,34], r2:[46,66], b:[52,32], tipo:"normal", tag:"¡DEJADA RIVAL!", t:"🎯 ¡Dejada corta en la malla! Imposible llegar." },
-{ p1:[60,30], p2:[60,70], r1:[38,48], r2:[40,68], b:[94,74], tipo:"smash", tag:"¡POR CUATRO (x4)!", t:"🚀 ¡El rival la saca por cuatro desde la red!" },
-{ p1:[84,26], p2:[82,68], r1:[42,34], r2:[42,66], b:[84,24], tipo:"vibora", tag:"¡VÍBORA RIVAL!", t:"🐍 ¡Víbora venenosa del rival al rincón!" }
+  { p1:[82,28], p2:[80,72], r1:[44,46], r2:[42,65], b:[86,28], tipo:"smash", tag:"¡BAJADA RIVAL!", t:"💥 ¡Bajada de pared imparable del rival!" },
+  { p1:[85,35], p2:[85,65], r1:[46,34], r2:[46,66], b:[52,32], tipo:"normal", tag:"¡DEJADA RIVAL!", t:"🎯 ¡Dejada corta en la malla! Imposible llegar." },
+  { p1:[60,30], p2:[60,70], r1:[38,48], r2:[40,68], b:[94,74], tipo:"smash", tag:"¡POR CUATRO (x4)!", t:"🚀 ¡El rival la saca por cuatro desde la red!" },
+  { p1:[84,26], p2:[82,68], r1:[42,34], r2:[42,66], b:[84,24], tipo:"vibora", tag:"¡VÍBORA RIVAL!", t:"🐍 ¡Víbora venenosa del rival al rincón!" }
 ];
 window.jugarPartido = (cat, nivel, premio, rivalFijo=null, nivelObj=null) => {
-if (!team.rev || !team.drv) { alert("¡Primero elige tus 2 jugadores en la cancha!"); return; }
-if (team.rev === team.drv) { alert("¡No puedes repetir el mismo jugador!"); return; }
-const listaRiv = RIVALES[nivel] || [{ n: cat, p: nivel }];
-const elegidoRiv = rivalFijo ? { n: rivalFijo, p: nivel } : listaRiv[Math.floor(Math.random() * listaRiv.length)];
-const rival = elegidoRiv.n, poderRival = elegidoRiv.p;
-const miPoder = parseInt(document.getElementById('tm-tot').innerText);
-const ov = document.getElementById('ov'), arena = document.getElementById('live-arena'), rb = document.getElementById('rbox'), cl = document.getElementById('clue'), me = document.getElementById('match-end');
-const courtEl = document.getElementById('live-court'), calloutEl = document.getElementById('shot-callout'), sbEl = document.getElementById('score-board');
-courtEl.style.backgroundImage = "url('" + canchaEq + "')";
-document.getElementById('sc-name').innerText = clubData.name;
-document.getElementById('sc-riv-name').innerText = rival.split('&')[0].trim().toUpperCase();
-ov.classList.add('active'); rb.style.display = 'none'; cl.style.display = 'none'; me.style.display = 'none'; arena.style.display = 'flex';
-let ptsMe = 0, ptsRiv = 0;
-document.getElementById('sc-me').innerText = 0; document.getElementById('sc-riv').innerText = 0;
-const m1 = document.getElementById('d-m1'), m2 = document.getElementById('d-m2'), r1 = document.getElementById('d-r1'), r2 = document.getElementById('d-r2'), ball = document.getElementById('ball'), txt = document.getElementById('live-text');
-m1.style.background = clubData.color; m2.style.background = clubData.color;
+  if (!team.rev || !team.drv) { alert("¡Primero elige tus 2 jugadores en la cancha!"); return; }
+  if (team.rev === team.drv) { alert("¡No puedes repetir el mismo jugador!"); return; }
+  const listaRiv = RIVALES[nivel] || [{ n: cat, p: nivel }];
+  const elegidoRiv = rivalFijo ? { n: rivalFijo, p: nivel } : listaRiv[Math.floor(Math.random() * listaRiv.length)];
+  const rival = elegidoRiv.n, poderRival = elegidoRiv.p;
+  const miPoder = parseInt(document.getElementById('tm-tot').innerText);
+  const ov = document.getElementById('ov'), arena = document.getElementById('live-arena'), rb = document.getElementById('rbox'), cl = document.getElementById('clue'), me = document.getElementById('match-end');
+  const courtEl = document.getElementById('live-court'), calloutEl = document.getElementById('shot-callout'), sbEl = document.getElementById('score-board');
+  courtEl.style.backgroundImage = "url('" + canchaEq + "')";
+  document.getElementById('sc-name').innerText = clubData.name;
+  document.getElementById('sc-riv-name').innerText = rival.split('&')[0].trim().toUpperCase();
+  ov.classList.add('active'); rb.style.display = 'none'; cl.style.display = 'none'; me.style.display = 'none'; arena.style.display = 'flex';
+  let ptsMe = 0, ptsRiv = 0;
+  document.getElementById('sc-me').innerText = 0; document.getElementById('sc-riv').innerText = 0;
+  const m1 = document.getElementById('d-m1'), m2 = document.getElementById('d-m2'), r1 = document.getElementById('d-r1'), r2 = document.getElementById('d-r2'), ball = document.getElementById('ball'), txt = document.getElementById('live-text');
+  m1.style.background = clubData.color; m2.style.background = clubData.color;
+  r1.style.background = "#111"; r2.style.background = "#111";
 
-const crearOnda = (topPct, leftPct, color="#ffd700") => {
-const fx = document.createElement('div');
-fx.className = 'hit-fx';
-fx.style.top = topPct + '%';
-fx.style.left = leftPct + '%';
-fx.style.borderColor = color;
-courtEl.appendChild(fx);
-setTimeout(() => fx.remove(), 580);
-};
+  const crearOnda = (topPct, leftPct, color="#ffd700") => {
+    const fx = document.createElement('div');
+    fx.className = 'hit-fx';
+    fx.style.top = topPct + '%';
+    fx.style.left = leftPct + '%';
+    fx.style.borderColor = color;
+    courtEl.appendChild(fx);
+    setTimeout(() => fx.remove(), 580);
+  };
 
-const animarJugador = (dotEl) => {
-dotEl.classList.remove('hit-jump');
-void dotEl.offsetWidth;
-dotEl.classList.add('hit-jump');
-};
+  const animarJugador = (dotEl) => {
+    dotEl.classList.remove('hit-jump');
+    void dotEl.offsetWidth;
+    dotEl.classList.add('hit-jump');
+  };
 
-const mostrarGolpeGrande = (texto, color="#ffd700", bumpScore=false) => {
-calloutEl.innerText = texto;
-calloutEl.style.textShadow = `0 3px 0 #000, 0 0 22px ${color}, 0 0 38px #fff`;
-calloutEl.classList.remove('pop');
-void calloutEl.offsetWidth;
-calloutEl.classList.add('pop');
-if (bumpScore) {
-  sbEl.classList.remove('score-pop');
-  void sbEl.offsetWidth;
-  sbEl.classList.add('score-pop');
-}
-};
-
-const mover = (pM1, pM2, pR1, pR2, pB, msg, tipoBola="normal") => {
-m1.style.top = pM1[0]+'%'; m1.style.left = pM1[1]+'%';
-m2.style.top = pM2[0]+'%'; m2.style.left = pM2[1]+'%';
-r1.style.top = pR1[0]+'%'; r1.style.left = pR1[1]+'%';
-r2.style.top = pR2[0]+'%'; r2.style.left = pR2[1]+'%';
-ball.classList.remove('ball-lob', 'ball-smash', 'ball-vibora');
-if (tipoBola === 'lob') ball.classList.add('ball-lob');
-if (tipoBola === 'vibora') ball.classList.add('ball-vibora');
-if (tipoBola === 'smash') {
-  ball.classList.add('ball-smash');
-  courtEl.classList.remove('court-shake');
-  void courtEl.offsetWidth;
-  courtEl.classList.add('court-shake');
-}
-ball.style.top = pB[0]+'%'; ball.style.left = pB[1]+'%';
-crearOnda(pB[0], pB[1], tipoBola === 'smash' ? '#ff5252' : (tipoBola === 'vibora' ? '#00e5ff' : '#ffd700'));
-txt.innerText = msg;
-};
-
-function jugarPunto() {
-if (ptsMe >= 3 || ptsRiv >= 3) {
-setTimeout(() => {
-arena.style.display = 'none';
-const gane = ptsMe >= 3;
-document.getElementById('me-trofeo').style.display = gane ? 'block' : 'none';
-document.getElementById('me-title').innerText = gane ? `🏆 ¡GANASTE ${ptsMe}-${ptsRiv}!` : `❌ PERDISTE ${ptsMe}-${ptsRiv}`;
-document.getElementById('me-title').style.color = gane ? 'var(--green)' : '#ff5252';
-const rwTexto = nivelObj ? nivelObj.rwTxt : (`+<img src="estrella.png" class="coin-ico">${premio}`);
-document.getElementById('me-sub').innerHTML = gane
-? `Ganaste a <span style="color:var(--gold);">${rival}</span><br><br>Recompensa: <span style="color:var(--gold);">${rwTexto}</span>`
-: `Perdiste contra <span style="color:#ff8a80;">${rival}</span><br><small style="color:#aaa;">¡Mejora tu química o tus cartas e inténtalo de nuevo!</small>`;
-document.getElementById('me-btn-claim').style.display = gane ? 'inline-block' : 'none';
-document.getElementById('me-btn-exit').style.display = gane ? 'none' : 'inline-block';
-window._premioPendiente = gane ? premio : 0;
-window._nivelPendiente = gane ? nivelObj : null;
-me.style.display = 'flex';
-}, 950);
-return;
-}
-const ladoSaque = Math.random() > 0.5;
-animarJugador(ladoSaque ? m1 : m2);
-mover(ladoSaque?[78,34]:[78,66], ladoSaque?[78,66]:[78,34], [22,34], [22,66], ladoSaque?[78,34]:[78,66], "🎾 Saque y arranque del punto...", "normal");
-setTimeout(() => {
-  const g1 = PELOTEOS_MID[Math.floor(Math.random() * PELOTEOS_MID.length)];
-  animarJugador(Math.random() > 0.5 ? r1 : r2);
-  mover(g1.p1, g1.p2, g1.r1, g1.r2, g1.b, g1.t, g1.tipo);
-  mostrarGolpeGrande(g1.tag, "#00e5ff", false);
-}, 700);
-setTimeout(() => {
-  const g2 = PELOTEOS_MID[Math.floor(Math.random() * PELOTEOS_MID.length)];
-  animarJugador(Math.random() > 0.5 ? m1 : m2);
-  mover(g2.p1, g2.p2, g2.r1, g2.r2, g2.b, g2.t, g2.tipo);
-  mostrarGolpeGrande(g2.tag, "#ffd700", false);
-}, 1450);
-setTimeout(() => {
-const ganoPunto = (miPoder + Math.random()*18) >= (poderRival + Math.random()*18);
-if (ganoPunto) {
-ptsMe++; document.getElementById('sc-me').innerText = ptsMe;
-const j = JUGADAS_WIN[Math.floor(Math.random() * JUGADAS_WIN.length)];
-animarJugador(Math.random() > 0.5 ? m1 : m2);
-mover(j.p1, j.p2, j.r1, j.r2, j.b, j.t, j.tipo);
-mostrarGolpeGrande(j.tag, "#00e676", true);
-} else {
-ptsRiv++; document.getElementById('sc-riv').innerText = ptsRiv;
-const j = JUGADAS_LOSE[Math.floor(Math.random() * JUGADAS_LOSE.length)];
-animarJugador(Math.random() > 0.5 ? r1 : r2);
-mover(j.p1, j.p2, j.r1, j.r2, j.b, j.t, j.tipo);
-mostrarGolpeGrande(j.tag, "#ff5252", true);
-}
-setTimeout(jugarPunto, 1250);
-}, 2200);
-}
-jugarPunto();
-};
-window.reclamarPremio = () => {
-const nv = window._nivelPendiente;
-if (nv) {
-  if (!rwClaimed.includes(nv.lvl)) {
-    rwClaimed.push(nv.lvl);
-    if (nv.type === "coins") coins += nv.val;
-    if (nv.type === "court" && !misCanchas.includes(nv.val)) misCanchas.push(nv.val);
-    if (nv.type === "both") {
-      coins += nv.val;
-      if (!misCanchas.includes(nv.court)) misCanchas.push(nv.court);
+  const mostrarGolpeGrande = (texto, color="#ffd700", bumpScore=false) => {
+    calloutEl.innerText = texto;
+    calloutEl.style.textShadow = `0 3px 0 #000, 0 0 22px ${color}, 0 0 38px #fff`;
+    calloutEl.classList.remove('pop');
+    void calloutEl.offsetWidth;
+    calloutEl.classList.add('pop');
+    if (bumpScore) {
+      sbEl.classList.remove('score-pop');
+      void sbEl.offsetWidth;
+      sbEl.classList.add('score-pop');
     }
+  };
+
+  const mover = (pM1, pM2, pR1, pR2, pB, msg, tipoBola="normal") => {
+    m1.style.top = pM1[0]+'%'; m1.style.left = pM1[1]+'%';
+    m2.style.top = pM2[0]+'%'; m2.style.left = pM2[1]+'%';
+    r1.style.top = pR1[0]+'%'; r1.style.left = pR1[1]+'%';
+    r2.style.top = pR2[0]+'%'; r2.style.left = pR2[1]+'%';
+    ball.classList.remove('ball-lob', 'ball-smash', 'ball-vibora');
+    if (tipoBola === 'lob') ball.classList.add('ball-lob');
+    if (tipoBola === 'vibora') ball.classList.add('ball-vibora');
+    if (tipoBola === 'smash') {
+      ball.classList.add('ball-smash');
+      courtEl.classList.remove('court-shake');
+      void courtEl.offsetWidth;
+      courtEl.classList.add('court-shake');
+    }
+    ball.style.top = pB[0]+'%'; ball.style.left = pB[1]+'%';
+    crearOnda(pB[0], pB[1], tipoBola === 'smash' ? '#ff5252' : (tipoBola === 'vibora' ? '#00e5ff' : '#ffd700'));
+    txt.innerText = msg;
+  };
+
+  function jugarPunto() {
+    if (ptsMe >= 3 || ptsRiv >= 3) {
+      setTimeout(() => {
+        arena.style.display = 'none';
+        const gane = ptsMe >= 3;
+        document.getElementById('me-trofeo').style.display = gane ? 'block' : 'none';
+        document.getElementById('me-title').innerText = gane ? `🏆 ¡GANASTE ${ptsMe}-${ptsRiv}!` : `❌ PERDISTE ${ptsMe}-${ptsRiv}`;
+        document.getElementById('me-title').style.color = gane ? 'var(--green)' : '#ff5252';
+        const rwTexto = nivelObj ? nivelObj.rwTxt : (`+<img src="estrella.png" class="coin-ico">${premio}`);
+        document.getElementById('me-sub').innerHTML = gane
+          ? `Ganaste a <span style="color:var(--gold);">${rival}</span><br><br>Recompensa: <span style="color:var(--gold);">${rwTexto}</span>`
+          : `Perdiste contra <span style="color:#ff8a80;">${rival}</span><br><small style="color:#aaa;">¡Mejora tu química o tus cartas e inténtalo de nuevo!</small>`;
+        document.getElementById('me-btn-claim').style.display = gane ? 'inline-block' : 'none';
+        document.getElementById('me-btn-exit').style.display = gane ? 'none' : 'inline-block';
+        window._premioPendiente = gane ? premio : 0;
+        window._nivelPendiente = gane ? nivelObj : null;
+        me.style.display = 'flex';
+      }, 950);
+      return;
+    }
+    const ladoSaque = Math.random() > 0.5;
+    animarJugador(ladoSaque ? m1 : m2);
+    mover(ladoSaque?[78,34]:[78,66], ladoSaque?[78,66]:[78,34], [22,34], [22,66], ladoSaque?[78,34]:[78,66], "🎾 Saque y arranque del punto...", "normal");
+    setTimeout(() => {
+      const g1 = PELOTEOS_MID[Math.floor(Math.random() * PELOTEOS_MID.length)];
+      animarJugador(Math.random() > 0.5 ? r1 : r2);
+      mover(g1.p1, g1.p2, g1.r1, g1.r2, g1.b, g1.t, g1.tipo);
+      mostrarGolpeGrande(g1.tag, "#00e5ff", false);
+    }, 700);
+    setTimeout(() => {
+      const g2 = PELOTEOS_MID[Math.floor(Math.random() * PELOTEOS_MID.length)];
+      animarJugador(Math.random() > 0.5 ? m1 : m2);
+      mover(g2.p1, g2.p2, g2.r1, g2.r2, g2.b, g2.t, g2.tipo);
+      mostrarGolpeGrande(g2.tag, "#ffd700", false);
+    }, 1450);
+    setTimeout(() => {
+      const ganoPunto = (miPoder + Math.random()*18) >= (poderRival + Math.random()*18);
+      if (ganoPunto) {
+        ptsMe++; document.getElementById('sc-me').innerText = ptsMe;
+        const j = JUGADAS_WIN[Math.floor(Math.random() * JUGADAS_WIN.length)];
+        animarJugador(Math.random() > 0.5 ? m1 : m2);
+        mover(j.p1, j.p2, j.r1, j.r2, j.b, j.t, j.tipo);
+        mostrarGolpeGrande(j.tag, "#00e676", true);
+      } else {
+        ptsRiv++; document.getElementById('sc-riv').innerText = ptsRiv;
+        const j = JUGADAS_LOSE[Math.floor(Math.random() * JUGADAS_LOSE.length)];
+        animarJugador(Math.random() > 0.5 ? r1 : r2);
+        mover(j.p1, j.p2, j.r1, j.r2, j.b, j.t, j.tipo);
+        mostrarGolpeGrande(j.tag, "#ff5252", true);
+      }
+      setTimeout(jugarPunto, 1250);
+    }, 2200);
   }
-} else {
-  coins += (window._premioPendiente || 0);
-}
-wins++;
-window._premioPendiente = 0;
-window._nivelPendiente = null;
-save();
-lanzarConfeti();
-renderRewards();
-renderCourts();
-document.getElementById('match-end').style.display = 'none';
-document.getElementById('ov').classList.remove('active');
+  jugarPunto();
+};
+
+window.reclamarPremio = () => {
+  const nv = window._nivelPendiente;
+  if (nv) {
+    if (!rwClaimed.includes(nv.lvl)) {
+      rwClaimed.push(nv.lvl);
+      if (nv.type === "coins") coins += nv.val;
+      if (nv.type === "court" && !misCanchas.includes(nv.val)) misCanchas.push(nv.val);
+      if (nv.type === "both") {
+        coins += nv.val;
+        if (!misCanchas.includes(nv.court)) misCanchas.push(nv.court);
+      }
+    }
+  } else {
+    coins += (window._premioPendiente || 0);
+  }
+  wins++;
+  window._premioPendiente = 0;
+  window._nivelPendiente = null;
+  save();
+  lanzarConfeti();
+  renderRewards();
+  renderCourts();
+  document.getElementById('match-end').style.display = 'none';
+  document.getElementById('ov').classList.remove('active');
 };
 
 window.cerrarResultado = () => {
-window._premioPendiente = 0;
-window._nivelPendiente = null;
-document.getElementById('match-end').style.display = 'none';
-document.getElementById('ov').classList.remove('active');
+  window._premioPendiente = 0;
+  window._nivelPendiente = null;
+  document.getElementById('match-end').style.display = 'none';
+  document.getElementById('ov').classList.remove('active');
 };
 
 let cartaVolteada = false, cartaPendienteEsNueva = false;
-
 window.voltearCarta = () => {
-if (cartaVolteada || !cartaActual) return;
-cartaVolteada = true;
-document.getElementById('flip-card').classList.add('flipped');
-setTimeout(() => {
-  document.getElementById('rname').innerText = cartaActual.n;
-  document.getElementById('bdg').innerText = cartaPendienteEsNueva ? '¡NUEVA!' : 'REPETIDA x' + inv[cartaActual.id];
-  document.getElementById('bdg').style.background = cartaPendienteEsNueva ? 'var(--green)' : 'var(--gold)';
-  document.getElementById('rev-actions').style.visibility = 'visible';
-  if (cartaActual.m >= 97) lanzarConfeti();
-}, 320);
+  if (cartaVolteada || !cartaActual) return;
+  cartaVolteada = true;
+  document.getElementById('flip-card').classList.add('flipped');
+  setTimeout(() => {
+    document.getElementById('rname').innerText = cartaActual.n;
+    document.getElementById('bdg').innerText = cartaPendienteEsNueva ? '¡NUEVA!' : 'REPETIDA x' + inv[cartaActual.id];
+    document.getElementById('bdg').style.background = cartaPendienteEsNueva ? 'var(--green)' : 'var(--gold)';
+    document.getElementById('rev-actions').style.visibility = 'visible';
+    if (cartaActual.m >= 97) lanzarConfeti();
+  }, 320);
 };
 
 function abrir(lista, precio) {
-if (!lista.length) { alert("No hay cartas en este sobre."); return; }
-if (coins < precio) { alert("Te faltan monedas (cuesta " + precio + ")."); return; }
-coins -= precio;
-const tot = lista.reduce((s,x)=>s+x.w,0); let r = Math.random()*tot, el = lista[0];
-for(let x of lista){ if(r<x.w){el=x;break;} r-=x.w; }
-cartaActual = el;
-cartaVolteada = false;
-cartaPendienteEsNueva = !inv[el.id];
-inv[el.id] = (inv[el.id]||0)+1;
-save();
-document.getElementById('ov').classList.add('active');
-document.getElementById('rbox').style.display = 'none';
-document.getElementById('live-arena').style.display = 'none';
-document.getElementById('match-end').style.display = 'none';
-const cl = document.getElementById('clue'); cl.style.display = 'flex';
-cl.innerHTML = FLAGS[el.p] ? `<img src="${FLAGS[el.p]}" class="clue-flag"><span style="font-size:1.4rem;">${el.p}</span>` : el.p;
-setTimeout(()=> cl.innerHTML = `<span>${el.pos}</span>`, 750);
-setTimeout(()=> {
-  cl.style.display = 'none';
-  document.getElementById('flip-card').classList.remove('flipped');
-  document.getElementById('rimg').src = el.i;
-  document.getElementById('rname').innerText = '???';
-  document.getElementById('bdg').innerText = 'TOCA LA CARTA 3D';
-  document.getElementById('bdg').style.background = 'var(--cyan)';
-  document.getElementById('qs-val').innerText = el.v;
-  document.getElementById('rev-actions').style.visibility = 'hidden';
-  document.getElementById('rbox').style.display = 'flex';
-}, 1500);
+  if (!lista.length) { alert("No hay cartas en este sobre."); return; }
+  if (coins < precio) { alert("Te faltan monedas (cuesta " + precio + ")."); return; }
+  coins -= precio;
+  const tot = lista.reduce((s,x)=>s+x.w,0); let r = Math.random()*tot, el = lista[0];
+  for(let x of lista){ if(r<x.w){el=x;break;} r-=x.w; }
+  cartaActual = el;
+  cartaVolteada = false;
+  cartaPendienteEsNueva = !inv[el.id];
+  inv[el.id] = (inv[el.id]||0)+1;
+  save();
+  document.getElementById('ov').classList.add('active');
+  document.getElementById('rbox').style.display = 'none';
+  document.getElementById('live-arena').style.display = 'none';
+  document.getElementById('match-end').style.display = 'none';
+  const cl = document.getElementById('clue'); cl.style.display = 'flex';
+  cl.innerHTML = FLAGS[el.p] ? `<img src="${FLAGS[el.p]}" class="clue-flag"><span style="font-size:1.4rem;">${el.p}</span>` : el.p;
+  setTimeout(()=> cl.innerHTML = `<span>${el.pos}</span>`, 750);
+  setTimeout(()=> {
+    cl.style.display = 'none';
+    document.getElementById('flip-card').classList.remove('flipped');
+    document.getElementById('rimg').src = el.i;
+    document.getElementById('rname').innerText = '???';
+    document.getElementById('bdg').innerText = 'TOCA LA CARTA 3D';
+    document.getElementById('bdg').style.background = 'var(--cyan)';
+    document.getElementById('qs-val').innerText = el.v;
+    document.getElementById('rev-actions').style.visibility = 'hidden';
+    document.getElementById('rbox').style.display = 'flex';
+  }, 1500);
 }
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 function updateDailyTimer() {
-const diff = (lastDaily + DAY_MS) - Date.now();
-const el = document.getElementById('daily-timer');
-if (!el) return;
-if (diff <= 0) { el.innerText = "🎁 GRATIS"; el.style.color = "var(--green)"; }
-else {
-const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-el.innerText = `⏳ ${h}h ${m}m ${s}s`; el.style.color = "#aaa";
-}
+  const diff = (lastDaily + DAY_MS) - Date.now();
+  const el = document.getElementById('daily-timer');
+  if (!el) return;
+  if (diff <= 0) { el.innerText = "🎁 GRATIS"; el.style.color = "var(--green)"; }
+  else {
+    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    el.innerText = `⏳ ${h}h ${m}m ${s}s`; el.style.color = "#aaa";
+  }
 }
 setInterval(updateDailyTimer, 1000); updateDailyTimer();
 document.getElementById('pk-daily').onclick = () => {
-if (Date.now() - lastDaily < DAY_MS) { alert("⏳ Ya reclamaste tu sobre diario. Vuelve cuando termine el reloj."); return; }
-lastDaily = Date.now(); localStorage.setItem('p_daily', lastDaily); updateDailyTimer();
-abrir(J.filter(x => x.m >= 80 && x.m < 90), 0);
+  if (Date.now() - lastDaily < DAY_MS) { alert("⏳ Ya reclamaste tu sobre diario. Vuelve cuando termine el reloj."); return; }
+  lastDaily = Date.now(); localStorage.setItem('p_daily', lastDaily); updateDailyTimer();
+  abrir(J.filter(x => x.m >= 80 && x.m < 90), 0);
 };
 
 document.getElementById('btn-qsell').onclick = () => { if (cartaActual) { venderUna(cartaActual.id); cartaActual = null; } document.getElementById('ov').classList.remove('active'); };
@@ -1152,15 +1235,13 @@ document.getElementById('pk-99').onclick = () => abrir(J.filter(x => x.m === 99 
 document.getElementById('pk-leg').onclick = () => abrir(J.filter(x => x.t === "legendary"), 100000);
 document.getElementById('btn-ok').onclick = () => document.getElementById('ov').classList.remove('active');
 document.getElementById('btn-rst').onclick = () => { if(confirm("¿Reiniciar todo?")){ inv={}; team={rev:null,drv:null}; coins=2500; wins=0; rwClaimed=[]; misCanchas=["basicacancha.jpg"]; canchaEq="basicacancha.jpg"; save(); renderClub(); renderTeam(); renderCourts(); renderRewards(); } };
-const FB_URL = "https://padel-packs-26-default-rtdb.firebaseio.com/salas";
-let mpSala = null, mpRol = null, mpPoll = null, mpApuesta = 0, mpUltimoPaso = -1;
 
+let mpSala = null, mpRol = null, mpPoll = null, mpApuesta = 0, mpUltimoPaso = -1;
 window.setApuestaMP = (val, btn) => {
   mpApuesta = val;
   document.querySelectorAll('#mp-bets .bet-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 };
-
 function datosMiEquipoMP() {
   renderTeam();
   const pRev = J.find(x => x.id === team.rev), pDrv = J.find(x => x.id === team.drv);
@@ -1172,7 +1253,6 @@ function datosMiEquipoMP() {
     duo: (pRev ? pRev.n.split(' ').pop() : '?') + " & " + (pDrv ? pDrv.n.split(' ').pop() : '?')
   };
 }
-
 window.abrirLobbyMulti = () => {
   if (!team.rev || !team.drv) { alert("¡Primero elige tus 2 jugadores en la cancha!"); return; }
   if (team.rev === team.drv) { alert("¡No puedes repetir el mismo jugador!"); return; }
@@ -1181,13 +1261,11 @@ window.abrirLobbyMulti = () => {
   document.getElementById('mp-status').innerText = "Crea una sala o ingresa el código de tu amigo";
   document.getElementById('mp-modal').classList.add('active');
 };
-
 window.cerrarLobbyMP = () => {
   if (mpPoll) { clearInterval(mpPoll); mpPoll = null; }
   mpSala = null; mpRol = null;
   document.getElementById('mp-modal').classList.remove('active');
 };
-
 window.crearSalaMP = async () => {
   if (coins < mpApuesta) { alert("No te alcanzan las estrellas para esa apuesta."); return; }
   const code = String(Math.floor(1000 + Math.random() * 9000));
@@ -1196,7 +1274,7 @@ window.crearSalaMP = async () => {
   document.getElementById('mp-status').innerText = "Creando sala en línea...";
   try {
     const res = await fetch(`${FB_URL}/${code}.json`, { method: 'PUT', body: JSON.stringify(salaObj) });
-    if (!res.ok) throw new Error("Permiso denegado en Firebase (revisa las Reglas)");
+    if (!res.ok) throw new Error("Error de conexión con Firebase");
     mpSala = code; mpRol = 'host'; mpUltimoPaso = -1;
     mostrarSalaMP(code, salaObj);
     mpPoll = setInterval(vigilarSalaMP, 900);
@@ -1204,7 +1282,6 @@ window.crearSalaMP = async () => {
     document.getElementById('mp-status').innerText = "❌ Error: " + err.message;
   }
 };
-</head>
 window.unirseSalaMP = async () => {
   const code = document.getElementById('mp-code-in').value.trim();
   if (code.length !== 4) { alert("Ingresa un código válido de 4 números."); return; }
@@ -1220,7 +1297,6 @@ window.unirseSalaMP = async () => {
   mostrarSalaMP(code, data);
   mpPoll = setInterval(vigilarSalaMP, 900);
 };
-
 function mostrarSalaMP(code, data) {
   document.getElementById('mp-menu').style.display = 'none';
   document.getElementById('mp-room').style.display = 'block';
@@ -1245,24 +1321,14 @@ async function vigilarSalaMP() {
   const res = await fetch(`${FB_URL}/${mpSala}.json`);
   const data = await res.json();
   if (!data) return;
-  if (data.estado === "esperando") {
-    mostrarSalaMP(mpSala, data);
-    return;
-  }
+  if (data.estado === "esperando") { mostrarSalaMP(mpSala, data); return; }
   if (data.estado === "jugando" || data.estado === "fin") {
     document.getElementById('mp-modal').classList.remove('active');
     prepararCanchaMP(data);
-    if (data.paso !== mpUltimoPaso && data.jugada) {
-      mpUltimoPaso = data.paso;
-      pintarJugadaMP(data);
-    }
-    if (data.estado === "fin") {
-      clearInterval(mpPoll); mpPoll = null;
-      setTimeout(() => terminarPartidoMP(data), 1100);
-    }
+    if (data.paso !== mpUltimoPaso && data.jugada) { mpUltimoPaso = data.paso; pintarJugadaMP(data); }
+    if (data.estado === "fin") { clearInterval(mpPoll); mpPoll = null; setTimeout(() => terminarPartidoMP(data), 1100); }
   }
 }
-
 function prepararCanchaMP(data) {
   const ov = document.getElementById('ov'), arena = document.getElementById('live-arena');
   if (!ov.classList.contains('active')) {
@@ -1281,10 +1347,8 @@ function prepararCanchaMP(data) {
     document.getElementById('d-r2').style.background = soyHost ? data.guest.color : data.host.color;
   }
 }
-
 function pintarJugadaMP(data) {
-  const soyHost = mpRol === 'host';
-  const j = data.jugada;
+  const soyHost = mpRol === 'host', j = data.jugada;
   document.getElementById('sc-me').innerText = soyHost ? data.ptsH : data.ptsG;
   document.getElementById('sc-riv').innerText = soyHost ? data.ptsG : data.ptsH;
   const invY = (pt) => soyHost ? pt : [100 - pt[0], 100 - pt[1]];
@@ -1308,7 +1372,6 @@ function pintarJugadaMP(data) {
     cEl.classList.remove('pop'); void cEl.offsetWidth; cEl.classList.add('pop');
   }
 }
-
 function terminarPartidoMP(data) {
   document.getElementById('live-arena').style.display = 'none';
   const soyHost = mpRol === 'host';
@@ -1338,10 +1401,7 @@ window.iniciarPartidoMP = async () => {
   if (!data || !data.guest) return;
   let ptsH = 0, ptsG = 0, paso = 1;
   const enviarPaso = async (jugada, estado="jugando") => {
-    await fetch(`${FB_URL}/${mpSala}.json`, {
-      method: 'PATCH',
-      body: JSON.stringify({ estado, paso: paso++, ptsH, ptsG, jugada })
-    });
+    await fetch(`${FB_URL}/${mpSala}.json`, { method: 'PATCH', body: JSON.stringify({ estado, paso: paso++, ptsH, ptsG, jugada }) });
   };
   await enviarPaso({ p1:[78,34], p2:[78,66], r1:[22,34], r2:[22,66], b:[78,34], tipo:"normal", tag:"¡ARRANCA!", t:"🎾 ¡Saque inicial del partido online!" });
   const ciclo = setInterval(async () => {
@@ -1349,23 +1409,17 @@ window.iniciarPartidoMP = async () => {
     await enviarPaso(gMid);
     setTimeout(async () => {
       const ganaH = (data.host.poder + Math.random() * 18) >= (data.guest.poder + Math.random() * 18);
-      if (ganaH) {
-        ptsH++;
-        const jw = JUGADAS_WIN[Math.floor(Math.random() * JUGADAS_WIN.length)];
-        await enviarPaso(jw, (ptsH >= 3) ? "fin" : "jugando");
-      } else {
-        ptsG++;
-        const jl = JUGADAS_LOSE[Math.floor(Math.random() * JUGADAS_LOSE.length)];
-        await enviarPaso(jl, (ptsG >= 3) ? "fin" : "jugando");
-      }
+      if (ganaH) { ptsH++; const jw = JUGADAS_WIN[Math.floor(Math.random() * JUGADAS_WIN.length)]; await enviarPaso(jw, (ptsH >= 3) ? "fin" : "jugando"); }
+      else { ptsG++; const jl = JUGADAS_LOSE[Math.floor(Math.random() * JUGADAS_LOSE.length)]; await enviarPaso(jl, (ptsG >= 3) ? "fin" : "jugando"); }
       if (ptsH >= 3 || ptsG >= 3) clearInterval(ciclo);
     }, 1350);
   }, 2800);
 };
+
 const firebaseConfig = {
   apiKey: "AIzaSyA7fTxhVksoK1Y2E-tILPENNq76HoQpPvA",
   authDomain: "://firebaseapp.com",
-  databaseURL: "https://" + "padel-packs-26-default-rtdb" + ".firebaseio.com",
+  databaseURL: DB_ROOT,
   projectId: "padel-packs-26",
   storageBucket: "padel-packs-26.firebasestorage.app",
   messagingSenderId: "37439590394",
@@ -1373,38 +1427,17 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-const DB_USERS = "https://" + "padel-packs-26-default-rtdb" + "://";
-let currentUid = null;
 
 window.iniciarConGoogle = async () => {
   const provider = new firebase.auth.GoogleAuthProvider();
   document.getElementById('auth-msg').innerText = "Abriendo ventana de Google...";
-  try {
-    await auth.signInWithPopup(provider);
-  } catch (e) {
-    document.getElementById('auth-msg').innerText = "❌ Error: " + e.message;
-  }
+  try { await auth.signInWithPopup(provider); }
+  catch (e) { document.getElementById('auth-msg').innerText = "❌ Error: " + e.message; }
 };
-
 window.cerrarSesionGoogle = async () => {
   if (!confirm("¿Cerrar sesión de Google?")) return;
   await auth.signOut();
   location.reload();
-};
-
-const _saveLocalOriginal = save;
-save = function() {
-  _saveLocalOriginal();
-  if (currentUid) {
-    const nube = { inv, coins, team, wins, rwClaimed, misCanchas, canchaEq, clubData, lastDaily };
-    fetch(`${DB_USERS}/${currentUid}.json`, { method: 'PUT', body: JSON.stringify(nube) }).catch(()=>{});
-  }
-};
-
-const _guardarPerfilOriginal = window.guardarPerfil;
-window.guardarPerfil = () => {
-  _guardarPerfilOriginal();
-  save();
 };
 
 auth.onAuthStateChanged(async (user) => {
@@ -1432,7 +1465,7 @@ auth.onAuthStateChanged(async (user) => {
       }
     } catch (e) {}
     aplicarPerfil();
-    _saveLocalOriginal();
+    save();
     renderClub(); renderTeam(); renderCourts(); renderRewards();
     document.getElementById('auth-screen').classList.add('hide');
   } else {
@@ -1441,9 +1474,9 @@ auth.onAuthStateChanged(async (user) => {
     document.getElementById('auth-msg').innerText = "Inicia sesión para jugar";
   }
 });
+
 aplicarPerfil();
-save();
+saveLocal();
 </script>
 </body>
 </html>
-
