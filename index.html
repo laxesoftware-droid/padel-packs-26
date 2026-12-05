@@ -7,162 +7,395 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-:root { --gold: #ffd700; --cyan: #00e5ff; --green: #00e676; --bg: #090b10; --panel: #141824; }
-* { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: radial-gradient(circle at top, #182035 0%, var(--bg) 80%); background-size: 200% 200%; animation: bgPulse 12s ease infinite; color: #fff; margin: 0; text-align: center; min-height: 100vh; }
-@keyframes bgPulse { 0%, 100% { background-position: 50% 0%; } 50% { background-position: 50% 40%; } }
+:root {
+  --gold: #facc15;
+  --gold-dark: #eab308;
+  --cyan: #00e5ff;
+  --green: #00e676;
+  --bg: #080808;
+  --panel: #11131a;
+  --card-bg: #161822;
+  --border-gold: rgba(250, 204, 21, 0.28);
+}
+* { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+body {
+  background: linear-gradient(rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.9)),
+              url('fondoiniciojuego.avif') center/cover fixed no-repeat,
+              var(--bg);
+  color: #fff;
+  margin: 0;
+  text-align: center;
+  min-height: 100vh;
+  padding-bottom: 50px;
+}
+
+/* PANTALLAS INICIALES */
 #auth-screen { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.88)), url('fondoiniciojuego.avif') center/cover no-repeat; z-index: 600; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 20px; text-align: center; }
 #auth-screen.hide { display: none; }
-.auth-box { background: rgba(14, 18, 28, 0.94); border: 2px solid var(--gold); border-radius: 22px; padding: 28px 22px; max-width: 390px; width: 100%; box-shadow: 0 0 40px rgba(255, 215, 0, 0.4); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.auth-box { background: rgba(14, 18, 28, 0.94); border: 2px solid var(--gold); border-radius: 22px; padding: 28px 22px; max-width: 390px; width: 100%; box-shadow: 0 0 40px rgba(250, 204, 21, 0.4); display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .btn-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 12px 18px; background: #ffffff; color: #1f1f1f; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.45); transition: transform 0.15s, box-shadow 0.2s; }
 .btn-google:hover, .btn-google:active { transform: scale(1.03); box-shadow: 0 0 24px rgba(0, 229, 255, 0.7); }
 .user-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0b0e17; border: 1px solid #2e3856; border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; font-size: 0.82rem; }
 .btn-logout { background: #d32f2f; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; font-size: 0.78rem; }
+
 #start-screen { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.82)), url('fondoiniciojuego.avif') center/cover no-repeat; z-index: 500; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; transition: opacity 0.6s ease, transform 0.6s ease; }
 #start-screen.hide { opacity: 0; transform: scale(1.08); pointer-events: none; }
-.start-title { font-size: 3rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(180deg, #fff 10%, #ffd700 60%, #b8860b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.9)); margin: 0; }
-.start-btn-img { width: 265px; max-width: 80vw; cursor: pointer; border-radius: 14px; box-shadow: 0 0 30px rgba(255,215,0,0.6); animation: pulseStart 2s infinite ease-in-out; transition: 0.2s; }
+.start-title { font-size: 3rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(180deg, #fff 10%, #facc15 60%, #b8860b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.9)); margin: 0; }
+.start-btn-img { width: 265px; max-width: 80vw; cursor: pointer; border-radius: 14px; box-shadow: 0 0 30px rgba(250,204,21,0.6); animation: pulseStart 2s infinite ease-in-out; transition: 0.2s; }
 @keyframes pulseStart { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-header { background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #b8860b; position: sticky; top: 0; z-index: 90; flex-wrap: wrap; gap: 8px; }
+
+/* HEADER & NAVEGACIÓN */
+header { background: rgba(8, 8, 8, 0.95); backdrop-filter: blur(12px); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 90; flex-wrap: wrap; gap: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.8); }
 .club-badge { display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--panel); padding: 4px 12px 4px 5px; border-radius: 30px; border: 1px solid var(--gold); }
 .club-badge img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #fff; }
-.coins-box { background: var(--panel); border: 1px solid var(--gold); padding: 5px 12px; border-radius: 25px; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
-.coin-ico { width: 17px; height: 17px; vertical-align: middle; border-radius: 50%; object-fit: cover; margin-right: 3px; }
-.btn-free { background: var(--green); color: #000; border: none; border-radius: 10px; padding: 3px 8px; font-weight: 900; cursor: pointer; font-size: 0.78rem; }
-.btn-music { background: #262c40; color: #fff; border: 1px solid var(--cyan); border-radius: 12px; padding: 4px 9px; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
+.coins-box { background: #161616; border: 2px solid var(--gold); padding: 5px 14px; border-radius: 25px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 7px; font-size: 0.95rem; }
+.coin-ico { width: 18px; height: 18px; vertical-align: middle; border-radius: 50%; object-fit: cover; margin-right: 3px; }
+.btn-free { background: var(--gold); color: #000; border: none; border-radius: 10px; padding: 3px 9px; font-weight: 900; cursor: pointer; font-size: 0.78rem; }
+.btn-music { background: #222638; color: #fff; border: 1px solid var(--cyan); border-radius: 12px; padding: 4px 9px; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
 nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .nav-img { height: 32px; cursor: pointer; transition: 0.2s; border-radius: 6px; opacity: 0.78; border: 2px solid transparent; }
 .nav-img:hover, .nav-img:active { transform: scale(1.08); opacity: 1; }
-.nav-img.active { opacity: 1; transform: scale(1.08); border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,0.7); }
-.view { display: none; padding: 18px 14px 40px; flex-direction: column; align-items: center; max-width: 1180px; margin: 0 auto; }
+.nav-img.active { opacity: 1; transform: scale(1.08); border-color: var(--gold); box-shadow: 0 0 14px rgba(250,204,21,0.7); }
+
+.view { display: none; padding: 20px 16px 40px; flex-direction: column; align-items: center; max-width: 1280px; margin: 0 auto; }
 .view.active { display: flex; animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-.packs-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
-.pack { width: 165px; height: 245px; border-radius: 16px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; transition: 0.25s; padding: 12px 8px; user-select: none; position: relative; overflow: hidden; background-size: 100% 100%; background-position: center; box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
-.pack:hover, .pack:active { transform: translateY(-6px) scale(1.04); box-shadow: 0 0 25px rgba(255,215,0,0.5); }
-.pack::after { content: ''; position: absolute; top: -50%; left: -120%; width: 60%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transform: rotate(25deg); animation: packShine 3.5s infinite; pointer-events: none; }
-@keyframes packShine { 0% { left: -120%; } 40%, 100% { left: 180%; } }
-.p-free24 { justify-content: space-between; border: 2px solid #cfd8dc; }
-.price-tag { background: rgba(0,0,0,0.9); border: 1px solid var(--gold); color: var(--gold); padding: 4px 12px; border-radius: 20px; font-weight: 900; font-size: 0.85rem; display: flex; align-items: center; z-index: 2; }
-.overlay { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 200; padding: 20px; }
-.overlay.active { display: flex; }
-.overlay.pack-bg { background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.78)), url('fondopackopen.jpg') center/cover no-repeat; }
-.clue { font-size: 2.5rem; font-weight: 900; color: var(--gold); text-shadow: 0 0 25px rgba(255,215,0,0.9); display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.clue-flag { width: 175px; height: 115px; object-fit: cover; border-radius: 12px; border: 3px solid var(--gold); box-shadow: 0 0 38px rgba(255,215,0,0.85); animation: popCard 0.35s ease; }
-.rev-box { display: none; flex-direction: column; align-items: center; animation: popCard 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-@keyframes popCard { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.flip-scene { width: 245px; height: 345px; perspective: 1100px; cursor: pointer; margin: 4px auto; user-select: none; touch-action: none; }
-.flip-scene.holding { animation: cardTremble 0.09s infinite linear; }
-@keyframes cardTremble {
-  0% { transform: translate(0, 0) rotate(0deg) scale(1.05); filter: drop-shadow(0 0 28px #ffd700); }
-  25% { transform: translate(-5px, 3px) rotate(-2.5deg) scale(1.07); filter: drop-shadow(0 0 38px #00e5ff); }
-  50% { transform: translate(5px, -3px) rotate(2.5deg) scale(1.08); filter: drop-shadow(0 0 42px #ffd700); }
-  75% { transform: translate(-4px, -2px) rotate(-2deg) scale(1.07); filter: drop-shadow(0 0 38px #e040fb); }
-  100% { transform: translate(4px, 2px) rotate(2deg) scale(1.05); filter: drop-shadow(0 0 28px #ffd700); }
+/* TIENDA DE SOBRES & CANCHAS */
+.packs-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; width: 100%; margin-top: 14px; }
+.shop-card {
+  background: rgba(14, 14, 14, 0.92);
+  border: 1px solid var(--border-gold);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.flip-card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.72s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.flip-card.flipped { transform: rotateY(180deg); }
-.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; overflow: hidden; box-shadow: 0 0 38px rgba(255,215,0,0.75); }
-.flip-back { background: radial-gradient(circle at 30% 25%, #2a3556 0%, #101526 60%, #070a12 100%); border: 3px solid var(--gold); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 14px; }
-.flip-back::before { content: ''; position: absolute; inset: 8px; border: 2px dashed rgba(255,215,0,0.45); border-radius: 11px; pointer-events: none; }
-.flip-back img.back-logo { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(255,215,0,0.8); }
-.flip-spec-txt { background: rgba(0,0,0,0.88); color: var(--gold); border: 1px solid var(--gold); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
-.flip-hold-bar { width: 75%; height: 8px; background: rgba(255,255,255,0.15); border-radius: 10px; overflow: hidden; border: 1px solid var(--gold); }
-.flip-hold-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan), var(--green)); transition: width 0.05s linear; }
-.flip-front { transform: rotateY(180deg); background: #000; }
-.flip-front img#rimg { width: 100%; height: 100%; object-fit: cover; display: block; }
-.actions-row { display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
-.btn-gold { padding: 10px 22px; font-weight: 800; background: var(--gold); color: #000; border: none; border-radius: 22px; cursor: pointer; transition: 0.2s; }
-.btn-gold:active { transform: scale(0.94); }
-.btn-sell { padding: 10px 20px; font-weight: 800; background: #ff5252; color: #fff; border: none; border-radius: 22px; cursor: pointer; display: inline-flex; align-items: center; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; width: 100%; margin-top: 15px; }
-.slot { background: var(--panel); padding: 9px; border-radius: 12px; position: relative; border: 1px solid #2a3147; font-size: 0.88rem; display: flex; flex-direction: column; justify-content: space-between; }
-.slot img.card-img { width: 100%; border-radius: 8px; }
-.slot.locked img.card-img { filter: brightness(0.14) grayscale(100%); }
-.mini-flag { width: 20px; height: 13px; object-fit: cover; border-radius: 2px; vertical-align: middle; margin-left: 4px; border: 1px solid #555; }
-.cnt { position: absolute; top: 6px; right: 6px; background: var(--gold); color: #000; font-weight: 900; padding: 2px 7px; border-radius: 10px; font-size: 0.78rem; }
-.btn-mini-sell { margin-top: 7px; background: #d32f2f; color: #fff; border: none; padding: 5px 8px; border-radius: 8px; cursor: pointer; font-size: 0.78rem; font-weight: bold; }
-.filter-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 12px 0 5px; background: var(--panel); padding: 10px; border-radius: 14px; border: 1px solid #2a3147; }
-.f-btn { background: #0b0e17; color: #bbb; border: 1px solid #3a425e; padding: 5px 10px; border-radius: 10px; cursor: pointer; font-size: 0.8rem; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; }
-.f-btn.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
+.shop-card:hover { transform: translateY(-8px); border-color: var(--gold); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.85), 0 0 24px rgba(250, 204, 21, 0.35); }
+.pack-img { width: 155px; height: 215px; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85)); transition: transform 0.3s ease; }
+.shop-card:hover .pack-img { transform: scale(1.06) rotate(-2deg); }
+.court-img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.item-title { font-size: 1.05rem; font-weight: 900; color: var(--gold); text-transform: uppercase; }
+.item-desc { font-size: 0.8rem; color: #a3a3a3; line-height: 1.35; min-height: 32px; }
+.buy-btn {
+  width: 100%; background: var(--gold); color: #000; border: none;
+  padding: 10px; border-radius: 12px; font-size: 0.92rem; font-weight: 900;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+}
+.buy-btn:hover { background: #fde047; }
+.buy-btn.owned { background: #222; color: var(--gold); border: 1px solid var(--gold); }
+.buy-btn.equipped { background: #16a34a; color: #fff; }
+
+/* ESCENARIO WALKOUT 3D */
+#stage {
+  position: fixed;
+  inset: 0;
+  background: url('fondoiniciojuego.avif') center/cover no-repeat;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 300;
+  overflow: hidden;
+  transition: background 1s ease;
+}
+#stage.active { display: flex; }
+#stage.in-game {
+  background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.65)),
+              url('fondopackopen.jpg') center/cover no-repeat;
+}
+#flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #fff 25%, #ffd700 75%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 360;
+}
+.flash-anim { animation: flashBang 1.2s ease-out forwards; }
+#pack-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; z-index: 310; }
+#pack-hint { font-size: 1.05rem; font-weight: 900; color: #ffd700; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 2px 12px #000; animation: float 2s ease-in-out infinite; }
+#pack { width: 260px; cursor: pointer; filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.55)); animation: float 2.8s ease-in-out infinite; transition: transform 0.2s ease, filter 0.3s ease; user-select: none; }
+#pack:hover { transform: scale(1.06); filter: drop-shadow(0 0 38px rgba(255, 215, 0, 0.95)); }
+.shake-1 { animation: shakeLight 0.14s infinite !important; filter: drop-shadow(0 0 35px rgba(255, 215, 0, 0.8)) !important; }
+.shake-2 { animation: shakeMedium 0.08s infinite !important; filter: drop-shadow(0 0 55px rgba(255, 215, 0, 1)) brightness(1.15) !important; }
+.shake-3 { animation: shakeIntense 0.045s infinite !important; filter: drop-shadow(0 0 85px #ffffff) brightness(1.4) !important; }
+
+.clue-walkout { position: absolute; opacity: 0; transform: scale(0.5); z-index: 320; text-align: center; pointer-events: none; }
+.pos-badge {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 25px 55px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.25) 0%, rgba(10, 10, 10, 0.88) 80%);
+  border-top: 3px solid #ffd700; border-bottom: 3px solid #ffd700;
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
+}
+.pos-code { font-size: 3.5rem; font-weight: 900; letter-spacing: 4px; color: #ffffff; text-shadow: 0 0 25px #ffd700, 0 4px 10px #000; line-height: 1; text-transform: uppercase; }
+.pos-label { margin-top: 8px; font-size: 1.05rem; font-weight: 800; letter-spacing: 4px; color: #ffd700; text-transform: uppercase; }
+.clue-anim { animation: revealClue 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+#final-reveal { position: absolute; inset: 0; display: none; justify-content: center; align-items: center; z-index: 330; padding: 16px; flex-wrap: wrap; }
+#violin-bg { position: absolute; width: 340px; opacity: 0; z-index: 325; filter: drop-shadow(0 0 25px rgba(255, 200, 50, 0.7)); pointer-events: none; }
+.violin-anim { animation: violinEntrance 2s ease-out forwards; }
+#player-wrapper { position: relative; height: 88vh; display: none; align-items: flex-end; justify-content: center; margin-right: 30px; opacity: 0; transform: translateX(-80px); z-index: 332; pointer-events: none; }
+#player-cutout { height: 78vh; object-fit: contain; filter: drop-shadow(0 0 25px rgba(0, 0, 0, 0.9)); -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%); mask-image: linear-gradient(to bottom, black 82%, transparent 100%); z-index: 2; }
+.walkout-floor { position: absolute; bottom: -15px; width: 140%; height: 140px; background: radial-gradient(ellipse at bottom, rgba(255, 200, 40, 0.65) 0%, rgba(255, 160, 0, 0.2) 45%, transparent 75%); filter: blur(12px); z-index: 1; }
+.walkout-beam { position: absolute; bottom: 8px; width: 95%; height: 4px; background: linear-gradient(90deg, transparent, #ffe680, #ffffff, #ffe680, transparent); box-shadow: 0 0 20px #ffd700, 0 0 40px #ffaa00; border-radius: 50%; z-index: 3; }
+#bottom-vignette { position: fixed; bottom: 0; left: 0; width: 100%; height: 18vh; background: linear-gradient(to top, rgba(5, 5, 5, 0.95) 10%, rgba(15, 12, 5, 0.5) 55%, transparent 100%); z-index: 333; pointer-events: none; opacity: 0; transition: opacity 1s ease; }
+
+#card-column { display: flex; flex-direction: column; align-items: center; z-index: 340; perspective: 900px; opacity: 0; transform: scale(0.4); }
+.card-col-anim { animation: popCardCol 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards; }
+.poster {
+  width: 265px; height: 375px; position: relative; border-radius: 18px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 215, 0, 0.6);
+  border: 2px solid #ffd700; overflow: hidden; transform-style: preserve-3d;
+  transition: transform 0.08s ease-out; cursor: grab;
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+}
+.shine { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%); z-index: 10; pointer-events: none; mix-blend-mode: overlay; }
+.walkout-actions { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.btn-claim-img { width: 195px; max-width: 65vw; border-radius: 12px; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.85)); cursor: pointer; transition: transform 0.15s ease, filter 0.2s ease; user-select: none; }
+.btn-claim-img:hover { transform: scale(1.05); filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.8)); }
+.btn-claim-img.claimed-anim { animation: claimBounce 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.claim-spark { position: fixed; width: 22px; height: 22px; background: url('estrella.png') center/contain no-repeat; pointer-events: none; z-index: 999; animation: burstClaim 0.75s ease-out forwards; }
+.player-anim { animation: slidePlayer 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.spark { position: absolute; width: 6px; height: 6px; background: #ffd700; border-radius: 50%; box-shadow: 0 0 10px #fff, 0 0 20px #ffd700; pointer-events: none; animation: flySpark 2s linear infinite; z-index: 334; }
+/* TOPS & PODIO */
+.tops-container { width: 100%; max-width: 780px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.tops-header-banner { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 8px; }
+.crown-header { width: 65px; margin-bottom: -14px; z-index: 2; animation: floatCrown 3s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)); }
+.banner-tops { width: 100%; max-width: 310px; height: auto; border-radius: 6px; box-shadow: 0 0 25px rgba(255, 230, 0, 0.35); }
+.podium { display: flex; justify-content: center; align-items: flex-end; gap: 12px; width: 100%; margin-top: 10px; }
+.podium-card {
+  background: rgba(20, 20, 20, 0.9); border: 2px solid #333; border-radius: 14px;
+  padding: 16px 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  width: 32%; position: relative; transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.podium-card:hover { transform: translateY(-6px) scale(1.03); }
+.podium-card.rank-1 { order: 2; border-color: #ffd700; background: linear-gradient(180deg, rgba(50, 42, 10, 0.92) 0%, rgba(18, 18, 18, 0.95) 100%); box-shadow: 0 0 25px rgba(255, 215, 0, 0.35); padding-top: 24px; padding-bottom: 22px; }
+.podium-card.rank-2 { order: 1; border-color: #b8c4ff; box-shadow: 0 0 18px rgba(184, 196, 255, 0.2); }
+.podium-card.rank-3 { order: 3; border-color: #cd7f32; box-shadow: 0 0 18px rgba(205, 127, 50, 0.2); }
+.trophy-badge { position: absolute; top: -20px; right: -10px; width: 48px; height: 48px; border-radius: 50%; animation: pulseTrophy 2s infinite ease-in-out; }
+.rank-icon { width: 68px; height: 68px; object-fit: contain; border-radius: 10px; margin-bottom: 6px; }
+.podium-card.rank-1 .rank-icon { width: 84px; height: 84px; }
+.podium-club-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); margin-bottom: 4px; }
+.podium-name { font-weight: 800; font-size: 0.92rem; margin-bottom: 4px; color: #fff; }
+.podium-pts { font-size: 0.8rem; font-weight: 900; color: #ffe600; background: rgba(255, 230, 0, 0.12); padding: 4px 10px; border-radius: 20px; }
+.list-wrapper { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(22, 22, 22, 0.88); border-left: 4px solid #ffe600; border-radius: 10px;
+  padding: 10px 16px; transition: background 0.25s ease, transform 0.25s ease;
+}
+.list-item:hover { background: rgba(34, 34, 34, 0.95); transform: translateX(4px); }
+.item-left { display: flex; align-items: center; gap: 10px; text-align: left; }
+.item-pos { font-weight: 900; font-size: 1rem; color: var(--gold); min-width: 28px; }
+.item-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.item-score { font-weight: 900; color: #ffe600; background: rgba(255, 230, 0, 0.12); padding: 4px 12px; border-radius: 16px; font-size: 0.85rem; }
+
+/* CIRCUITO DE NIVELES SVG */
+.map-container { position: relative; width: 100%; max-width: 450px; height: 1050px; margin: 10px auto 40px; }
+.path-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.path-line-bg { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 14; stroke-linecap: round; }
+.path-line-dash { fill: none; stroke: #ffd700; stroke-width: 5; stroke-dasharray: 12, 14; stroke-linecap: round; animation: dashMove 30s linear infinite; }
+@keyframes dashMove { to { stroke-dashoffset: -500; } }
+.level-node { position: absolute; transform: translate(-50%, -50%); z-index: 2; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.level-btn {
+  width: 66px; height: 66px; border-radius: 50%; border: 4px solid #fff;
+  font-size: 1.45rem; font-weight: 900; color: #111; display: flex; justify-content: center; align-items: center;
+  position: relative; transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+}
+.level-node.completed .level-btn { background: radial-gradient(circle at 30% 30%, #ffe866, #e6ac00); border-color: #fff3b0; color: #2b1d00; }
+.level-node.current .level-btn { background: radial-gradient(circle at 30% 30%, #4ade80, #16a34a); border-color: #ffffff; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); animation: pulseCurrent 1.8s infinite; }
+.level-node.locked .level-btn { background: radial-gradient(circle at 30% 30%, #555, #2a2a2a); border-color: #666; color: #999; cursor: not-allowed; }
+.level-node:not(.locked):hover .level-btn { transform: scale(1.15) translateY(-4px); box-shadow: 0 12px 25px rgba(255, 215, 0, 0.5); }
+.level-stars { display: flex; gap: 3px; margin-top: 5px; background: rgba(0, 0, 0, 0.8); padding: 2px 8px; border-radius: 12px; }
+.level-stars img { width: 14px; height: 14px; }
+.level-stars img.empty { filter: grayscale(100%) brightness(40%); }
+.club-tag { font-size: 0.72rem; background: rgba(0, 0, 0, 0.88); color: #ffd700; padding: 2px 8px; border-radius: 6px; margin-top: 4px; white-space: nowrap; border: 1px solid rgba(255, 215, 0, 0.35); font-weight: bold; }
+/* ÁLBUM / INVENTARIO DE CARTAS 3D */
+.album-controls { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 10px; width: 100%; margin: 14px 0; }
+@media (max-width: 900px) { .album-controls { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .album-controls { grid-template-columns: 1fr; } }
+.album-controls input, .album-controls select {
+  background: #141414; border: 1px solid var(--border-gold); color: #fff;
+  padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; outline: none;
+}
+.album-controls input:focus, .album-controls select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18); }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 18px; width: 100%; margin-top: 12px; perspective: 1000px; }
+.card-item {
+  background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
+  overflow: hidden; cursor: pointer; position: relative; display: flex; flex-direction: column;
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card-item::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(125deg, rgba(250, 204, 21, 0) 25%, rgba(250, 204, 21, 0.28) 50%, rgba(250, 204, 21, 0) 75%);
+  transform: translateX(-120%); transition: transform 0.55s ease; pointer-events: none; z-index: 5;
+}
+.card-item:not(.locked):hover::before { transform: translateX(120%); }
+.card-item:not(.locked):hover { transform: translateY(-8px) scale(1.03); border-color: var(--gold); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(250, 204, 21, 0.45); z-index: 10; }
+.card-item.locked img { filter: brightness(0.14) grayscale(100%); }
+.card-img-wrap { width: 100%; aspect-ratio: 3 / 4.2; background: #050505; overflow: hidden; position: relative; }
+.card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+.cnt { position: absolute; top: 8px; right: 8px; background: var(--gold); color: #000; font-weight: 900; padding: 2px 8px; border-radius: 10px; font-size: 0.78rem; z-index: 6; }
+.card-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid rgba(250, 204, 21, 0.16); background: #0f0f0f; text-align: left; }
+.card-header-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.player-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge-pos { font-size: 0.7rem; font-weight: 900; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; }
+.badge-pos.DRV { color: #000; background: var(--gold); }
+.badge-pos.REV { color: var(--gold); background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.4); }
+.card-sub-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #a3a3a3; }
+.mini-flag { width: 18px; height: 12px; object-fit: cover; border-radius: 2px; vertical-align: middle; margin-right: 4px; border: 1px solid #555; }
+.rarity-tag { font-weight: 800; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.4px; }
+.rarity-tag.toty { color: #38bdf8; }
+.rarity-tag.leyenda { color: #c084fc; }
+.rarity-tag.premier { color: #fef08a; }
+.rarity-tag.oro { color: #eab308; }
+.rarity-tag.simple { color: #d4d4d4; }
+.btn-mini-sell { margin-top: 4px; background: #d32f2f; color: #fff; border: none; padding: 5px 8px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; font-weight: bold; width: 100%; }
+
+/* MODAL FICHA OFICIAL DEL JUGADOR */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 250; }
+.modal-backdrop.active { display: flex; }
+.profile-card {
+  background: linear-gradient(145deg, #171717 0%, #0a0a0a 100%); border: 2px solid var(--gold);
+  border-radius: 22px; max-width: 780px; width: 100%; padding: 24px;
+  display: grid; grid-template-columns: 230px 1fr; gap: 24px; position: relative; text-align: left;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.95), 0 0 36px rgba(250, 204, 21, 0.25);
+}
+@media (max-width: 680px) { .profile-card { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } .profile-img-box { max-width: 195px; margin: 0 auto; } }
+.close-btn { position: absolute; top: 14px; right: 16px; background: #222; border: 1px solid var(--gold); color: var(--gold); width: 36px; height: 36px; border-radius: 50%; font-size: 1.15rem; font-weight: 900; cursor: pointer; }
+.close-btn:hover { background: var(--gold); color: #000; }
+.profile-img-box img { width: 100%; border-radius: 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8); border: 2px solid rgba(250, 204, 21, 0.4); }
+.profile-details { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.profile-top-header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.profile-ovr { font-size: 3rem; font-weight: 900; line-height: 1; color: var(--gold); }
+.profile-title-block h2 { font-size: 1.65rem; font-weight: 900; text-transform: uppercase; margin: 0; }
+.profile-sub-bar { display: inline-flex; align-items: center; gap: 8px; background: #1f1f1f; border: 1px solid rgba(250, 204, 21, 0.35); padding: 5px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; margin-top: 6px; color: #fef08a; }
+.fip-table { display: grid; grid-template-columns: repeat(3, 1fr); background: #141414; border: 1px solid rgba(250, 204, 21, 0.25); border-radius: 12px; overflow: hidden; text-align: center; }
+.fip-cell { padding: 10px 6px; border-right: 1px solid rgba(255, 255, 255, 0.08); }
+.fip-cell:last-child { border-right: none; }
+.fip-cell-label { font-size: 0.68rem; text-transform: uppercase; color: #a3a3a3; margin-bottom: 3px; }
+.fip-cell-val { font-size: 1.05rem; font-weight: 800; color: var(--gold); }
+.stats-bars { display: flex; flex-direction: column; gap: 9px; background: #141414; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); }
+.stat-row { display: flex; flex-direction: column; gap: 4px; }
+.stat-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; }
+.bar-bg { height: 8px; background: #262626; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, #ca8a04, #facc15); border-radius: 999px; }
+.bio-desc-box { background: #141414; border-left: 4px solid var(--cyan); padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; color: #ddd; }
+
+/* EQUIPO TITULAR & TORNEOS */
 .stats-bar { display: flex; gap: 14px; background: var(--panel); padding: 10px 20px; border-radius: 16px; border: 1px solid var(--gold); margin-bottom: 16px; font-size: 0.95rem; font-weight: 800; flex-wrap: wrap; justify-content: center; }
 .court { background: linear-gradient(180deg, #0b3c8c, #1565c0); border: 3px solid #fff; border-radius: 16px; padding: 20px 14px; display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 640px; width: 100%; animation: floatCourt 4s ease-in-out infinite; }
 @keyframes floatCourt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.court-slot { width: 185px; min-height: 270px; background: rgba(0,0,0,0.5); border: 2px dashed #90caf9; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; padding: 8px; }
+.court-slot { width: 185px; min-height: 270px; background: rgba(0,0,0,0.55); border: 2px dashed #90caf9; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; padding: 8px; }
 .court-slot img { width: 100%; border-radius: 8px; }
 .chem-link { width: 60px; height: 8px; background: #ff5252; border-radius: 4px; position: relative; }
 .chem-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #000; border: 2px solid #fff; padding: 3px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 900; }
 .multi-actions { margin-top: 16px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; max-width: 640px; width: 100%; }
-.img-action-btn { height: 52px; cursor: pointer; border-radius: 12px; transition: 0.2s; box-shadow: 0 5px 18px rgba(0,0,0,0.65); }
+.img-action-btn { height: 50px; cursor: pointer; border-radius: 12px; transition: 0.2s; box-shadow: 0 5px 18px rgba(0,0,0,0.65); }
 .img-action-btn:hover, .img-action-btn:active { transform: scale(1.05); filter: brightness(1.12); }
 .match-box { margin-top: 16px; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 16px; max-width: 640px; width: 100%; }
 .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
 .match-card { background: linear-gradient(160deg, #1b2234 0%, #0d1018 100%); border: 2px solid var(--c); border-radius: 16px; padding: 12px 10px; cursor: pointer; transition: 0.25s; display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .match-card:hover, .match-card:active { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 22px var(--c); }
-.mode-logo { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; border: 2px solid var(--c); box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+.mode-logo { width: 88px; height: 88px; border-radius: 14px; object-fit: cover; border: 2px solid var(--c); box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
 .m-tier { font-size: 0.86rem; font-weight: 900; text-transform: uppercase; color: var(--c); letter-spacing: 1px; }
 .m-reward { background: rgba(255,215,0,0.14); border: 1px solid var(--gold); color: var(--gold); padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 900; }
-.live-court { width: 355px; height: 390px; max-width: 90vw; max-height: 62vh; background-size: 100% 100%; background-position: center; border: 3px solid var(--gold); border-radius: 16px; position: relative; margin: 14px auto; box-shadow: 0 0 35px #000; overflow: hidden; }
-.live-court.court-shake { animation: courtShake 0.35s ease; }
-@keyframes courtShake { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(-6px, 4px) scale(1.02); } 50% { transform: translate(6px, -4px) scale(1.02); } 75% { transform: translate(-3px, -2px); } }
-.dot { width: 19px; height: 19px; border-radius: 50%; position: absolute; transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1); z-index: 10; transform: translate(-50%, -50%); }
-.dot-me { background: #fff; border: 2px solid #000; box-shadow: 0 0 12px #fff; }
-.dot-rival { background: #111; border: 2px solid var(--gold); box-shadow: 0 0 10px rgba(255,215,0,0.7); }
-.dot.hit-jump { animation: playerJump 0.44s ease; }
-@keyframes playerJump { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 45% { transform: translate(-50%, -68%) scale(1.48); } }
-.ball { width: 12px; height: 12px; border-radius: 50%; background: #ccff00; border: 1px solid #000; position: absolute; transition: all 0.52s cubic-bezier(0.25, 0.46, 0.45, 0.94); z-index: 15; transform: translate(-50%, -50%); box-shadow: 0 0 12px #ccff00; }
-.ball.ball-lob { transform: translate(-50%, -50%) scale(2.1); box-shadow: 0 18px 14px rgba(0,0,0,0.65), 0 0 15px #fff; }
-.ball.ball-smash { transform: translate(-50%, -50%) scale(1.45); background: #ff5252; box-shadow: 0 0 24px #ff5252, 0 0 38px #ffd700; }
-.ball.ball-vibora { transform: translate(-50%, -50%) scale(1.3); background: #00e5ff; box-shadow: 0 0 20px #00e5ff, 0 0 32px #00e676; }
-.hit-fx { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--gold); transform: translate(-50%, -50%) scale(0.2); pointer-events: none; z-index: 14; animation: hitRipple 0.55s ease-out forwards; }
-@keyframes hitRipple { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
-.shot-callout { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.2) rotate(-8deg); font-size: 2.1rem; font-weight: 900; font-style: italic; letter-spacing: 2px; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 #000, 0 0 22px var(--gold), 0 0 36px var(--cyan); z-index: 26; pointer-events: none; opacity: 0; white-space: nowrap; }
-.shot-callout.pop { animation: shotCalloutAnim 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-@keyframes shotCalloutAnim { 0% { opacity: 0; transform: translate(-50%, -40%) scale(0.2) rotate(-10deg); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(2deg); } 75% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(0deg); } 100% { opacity: 0; transform: translate(-50%, -68%) scale(0.9); } }
-.score-board { font-size: 1.3rem; font-weight: 900; background: var(--panel); border: 2px solid var(--gold); padding: 8px 20px; border-radius: 16px; transition: transform 0.2s; }
-.score-board.score-pop { animation: scoreBump 0.4s ease; }
-@keyframes scoreBump { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); border-color: var(--cyan); } }
-.road-map { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 580px; margin-top: 15px; position: relative; padding: 15px 0; }
-.road-map::before { content: ''; position: absolute; top: 20px; bottom: 20px; left: 50%; width: 6px; background: repeating-linear-gradient(180deg, var(--gold) 0 14px, transparent 14px 24px); transform: translateX(-50%); z-index: 1; opacity: 0.5; }
-.road-node { position: relative; z-index: 2; width: 95%; max-width: 480px; background: linear-gradient(145deg, #1b2234, #0d1018); border: 2px solid #3a425e; border-radius: 18px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); transition: transform 0.2s, box-shadow 0.25s, border-color 0.25s; cursor: pointer; }
-.road-node:nth-child(odd) { align-self: flex-start; }
-.road-node:nth-child(even) { align-self: flex-end; }
-.road-node:active, .road-node.tapped { transform: scale(0.96); box-shadow: 0 0 28px rgba(0,229,255,0.75); border-color: var(--gold); }
-.road-node.unlocked { border-color: var(--cyan); box-shadow: 0 0 18px rgba(0,229,255,0.35); }
-.road-node.done { border-color: var(--green); background: linear-gradient(145deg, #0d2b1d, #0d1018); }
-.lvl-title-glow { font-size: 1.02rem; font-weight: 900; display: inline-block; background: linear-gradient(90deg, #fff 0%, var(--gold) 45%, var(--cyan) 75%, #fff 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textShine 3s linear infinite; }
-@keyframes textShine { to { background-position: 200% center; } }
-.lvl-badge { width: 44px; height: 44px; border-radius: 50%; background: #262c40; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; color: var(--gold); flex-shrink: 0; }
-.road-node.done .lvl-badge { background: var(--green); color: #000; border-color: #fff; }
-.rw-preview { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 12px; border: 1px solid #444; }
-.rw-preview img { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; }
-.top-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 560px; margin-top: 12px; }
-.top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(145deg, #182035, #0c101a); border: 1px solid #2e3856; border-radius: 14px; padding: 10px 14px; }
-.top-row.rank-1 { border: 2px solid #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.35); }
-.top-row.rank-2 { border: 2px solid #cfd8dc; box-shadow: 0 0 15px rgba(207,216,220,0.25); }
-.top-row.rank-3 { border: 2px solid #d87a38; box-shadow: 0 0 15px rgba(216,122,56,0.25); }
-.top-medal { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-.logo-opt { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
+
+/* SIMULADOR DE PARTIDO EN CANVAS PRO */
+.overlay { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 200; padding: 16px; }
+.overlay.active { display: flex; }
+.sim-scoreboard {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 440px; max-width: 94vw; background: #141928; padding: 10px 20px;
+  border-radius: 14px 14px 0 0; border: 2px solid var(--gold); border-bottom: none;
+}
+.sim-team-score { text-align: center; }
+.sim-team-name { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #cbd5e1; font-weight: 800; }
+.sim-score-num { font-size: 28px; font-weight: 900; }
+.sim-vs-badge { font-size: 13px; font-weight: 900; background: #090b10; padding: 5px 12px; border-radius: 20px; color: var(--gold); border: 1px solid #3a506b; }
+.sim-court-wrap {
+  position: relative; width: 440px; height: 530px; max-width: 94vw; max-height: 72vh;
+  border: 3px solid var(--gold); border-radius: 0 0 14px 14px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.85); background-color: #0d2b5c;
+}
+#padelCanvas { display: block; width: 100%; height: 100%; }
+.shot-callout {
+  position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+  font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+  padding: 8px 20px; border-radius: 10px; background: rgba(11, 19, 43, 0.88);
+  border: 2px solid #ccff00; color: #ccff00; text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  pointer-events: none; opacity: 0; z-index: 6; white-space: nowrap;
+}
+.shot-callout.pop { animation: shotPopAnim 1.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.status-banner {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(11, 19, 43, 0.94); border: 2px solid var(--gold); color: var(--gold);
+  padding: 10px 24px; border-radius: 10px; font-weight: 900; font-size: 20px;
+  pointer-events: none; opacity: 0; transition: opacity 0.25s ease; text-align: center; z-index: 7;
+}
+.status-banner.visible { opacity: 1; }
+
+/* PANTALLA DE VICTORIA DEL TORNEO / NIVEL */
+.win-card {
+  width: 100%; max-width: 400px;
+  background-image: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.88)), url('fondopackopen.jpg');
+  background-size: cover; background-position: center; border: 3px solid #ffd700;
+  border-radius: 20px; padding: 26px 18px; text-align: center;
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.5); display: flex; flex-direction: column; align-items: center;
+}
+.win-stars { display: flex; justify-content: center; gap: 12px; margin: 12px 0; }
+.win-stars img { width: 42px; height: 42px; }
+.win-stars img:nth-child(2) { width: 52px; height: 52px; margin-top: -8px; }
+
+/* OTROS MODALES Y MULTIJUGADOR */
+.btn-gold { padding: 10px 22px; font-weight: 800; background: var(--gold); color: #000; border: none; border-radius: 22px; cursor: pointer; transition: 0.2s; }
+.btn-gold:active { transform: scale(0.94); }
+.btn-sell { padding: 10px 20px; font-weight: 800; background: #ff5252; color: #fff; border: none; border-radius: 22px; cursor: pointer; display: inline-flex; align-items: center; }
+.filter-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 10px 0 5px; background: var(--panel); padding: 10px; border-radius: 14px; border: 1px solid #2a3147; }
+.f-btn { background: #0b0e17; color: #bbb; border: 1px solid #3a425e; padding: 5px 10px; border-radius: 10px; cursor: pointer; font-size: 0.8rem; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; }
+.f-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+.logo-opt { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
 .logo-opt.selected { border-color: var(--green); transform: scale(1.1); box-shadow: 0 0 12px var(--green); }
-.bio-card { background: var(--panel); border: 2px solid var(--gold); border-radius: 18px; padding: 20px; max-width: 560px; width: 100%; display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; text-align: left; }
-.bio-card img { width: 205px; border-radius: 12px; }
-.bio-info { flex: 1; min-width: 210px; }
-.bio-tag { display: inline-block; background: var(--gold); color: #000; font-weight: 900; padding: 3px 10px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 8px; }
-.bio-stat { background: #0b0e17; padding: 8px 12px; border-radius: 10px; margin-top: 8px; border-left: 4px solid var(--cyan); font-size: 0.88rem; }
-.picker-modal { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; align-items: center; padding: 20px 15px; z-index: 150; overflow-y: auto; }
-.picker-modal.active { display: flex; }
-.mp-modal { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 220; padding: 18px; overflow-y: auto; }
-.mp-modal.active { display: flex; }
+.picker-modal, .mp-modal { position: fixed; inset: 0; background: rgba(5,7,12,0.96); display: none; flex-direction: column; align-items: center; padding: 20px 15px; z-index: 230; overflow-y: auto; }
+.picker-modal.active, .mp-modal.active { display: flex; justify-content: center; }
 .mp-card { background: linear-gradient(155deg, #182035, #0c101a); border: 2px solid var(--cyan); border-radius: 20px; padding: 22px 18px; max-width: 440px; width: 100%; box-shadow: 0 0 35px rgba(0,229,255,0.35); }
 .mp-code-box { font-size: 2.4rem; font-weight: 900; letter-spacing: 8px; color: var(--gold); background: #070a12; border: 2px dashed var(--gold); border-radius: 14px; padding: 10px 18px; margin: 12px 0; user-select: all; }
 .mp-input { width: 190px; padding: 10px; font-size: 1.5rem; font-weight: 900; letter-spacing: 6px; text-align: center; border-radius: 12px; border: 2px solid var(--cyan); background: #070a12; color: #fff; }
 .mp-vs { display: flex; justify-content: space-around; align-items: center; gap: 10px; background: rgba(0,0,0,0.45); padding: 12px; border-radius: 14px; border: 1px solid #2e3856; margin: 12px 0; }
 .mp-player img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
 .radar-spin { width: 64px; height: 64px; border: 4px solid rgba(0,229,255,0.2); border-top-color: var(--cyan); border-right-color: var(--gold); border-radius: 50%; animation: spinRadar 0.9s linear infinite; margin: 10px auto; }
-@keyframes spinRadar { to { transform: rotate(360deg); } }
+.toast-msg { position: fixed; bottom: 22px; right: 22px; background: var(--gold); color: #000; font-weight: 900; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8); transform: translateY(120px); transition: transform 0.25s ease; z-index: 450; }
+.toast-msg.show { transform: translateY(0); }
 .confetti { position: fixed; width: 9px; height: 9px; top: -10px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
+
+/* KEYFRAMES */
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes floatCrown { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes pulseTrophy { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.12) rotate(6deg); } }
+@keyframes pulseCurrent { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); transform: scale(1); } 50% { box-shadow: 0 0 0 14px rgba(74, 222, 128, 0); transform: scale(1.07); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); transform: scale(1); } }
+@keyframes shakeLight { 0%, 100% { transform: translate(0, 0) scale(1.05); } 25% { transform: translate(-2px, 1px) rotate(-1deg) scale(1.05); } 75% { transform: translate(2px, -1px) rotate(1deg) scale(1.05); } }
+@keyframes shakeMedium { 0%, 100% { transform: translate(0, 0) scale(1.09); } 25% { transform: translate(-5px, 3px) rotate(-2.5deg) scale(1.09); } 75% { transform: translate(-4px, -2px) rotate(-2deg) scale(1.09); } }
+@keyframes shakeIntense { 0%, 100% { transform: translate(0, 0) scale(1.15); } 25% { transform: translate(-9px, 5px) rotate(-4deg) scale(1.16); } 75% { transform: translate(8px, 4px) rotate(3.5deg) scale(1.16); } }
+@keyframes flashBang { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes revealClue { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.05); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+@keyframes slidePlayer { to { opacity: 1; transform: translateX(0); } }
+@keyframes popCardCol { to { opacity: 1; transform: scale(1); } }
+@keyframes violinEntrance { 0% { opacity: 0; transform: scale(0.5) rotate(-25deg); } 100% { opacity: 0.35; transform: scale(1.1) rotate(-15deg); } }
+@keyframes flySpark { 0% { transform: translateY(100vh) scale(0); opacity: 1; } 100% { transform: translateY(-10vh) scale(1.5); opacity: 0; } }
+@keyframes claimBounce { 0% { transform: scale(1); } 30% { transform: scale(0.86); } 65% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes burstClaim { 0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(360deg); } }
+@keyframes shotPopAnim { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-4deg); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(2deg); } 80% { opacity: 1; transform: translate(-50%, -55%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70%) scale(0.85); } }
+@keyframes spinRadar { to { transform: rotate(360deg); } }
 @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
-@media (max-width: 600px) { .court { flex-direction: column; } .chem-link { width: 8px; height: 40px; } .pack { width: 45%; height: 225px; } .grid { grid-template-columns: repeat(2, 1fr); } .nav-img { height: 22px; } .road-node { width: 100%; align-self: center !important; } }
+@media (max-width: 600px) { .court { flex-direction: column; } .chem-link { width: 8px; height: 40px; } .cards-grid { grid-template-columns: repeat(2, 1fr); } .nav-img { height: 22px; } .podium { gap: 6px; } .podium-card { padding: 12px 6px; } }
 </style>
 </head>
 <body>
@@ -170,7 +403,7 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 
 <div id="auth-screen">
   <div class="auth-box">
-    <img src="logo1.jpg" style="width:88px;height:88px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,0.6);object-fit:cover;">
+    <img src="logo1.jpg" style="width:88px;height:88px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(250,204,21,0.6);object-fit:cover;">
     <h1 style="margin:0;font-size:1.9rem;color:var(--gold);letter-spacing:2px;">PADEL PACKS 26</h1>
     <p style="color:#ccc;font-size:0.9rem;margin:0;">Inicia sesión con Google para guardar tus cartas, estrellas y entrar al Ranking Mundial</p>
     <button class="btn-google" id="btn-google-login" onclick="iniciarConGoogle()">
@@ -181,7 +414,7 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 </div>
 
 <div id="start-screen">
-  <img id="start-logo" src="logo1.jpg" style="width:95px;height:95px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,0.6);object-fit:cover;">
+  <img id="start-logo" src="logo1.jpg" style="width:95px;height:95px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(250,204,21,0.6);object-fit:cover;">
   <h1 class="start-title">PADEL PACKS 26</h1>
   <p style="color:#ddd;letter-spacing:4px;font-weight:bold;margin:-10px 0 0;">PREMIER EDITION</p>
   <p style="color:var(--gold);font-size:0.85rem;font-weight:bold;margin:0 0 8px;">Creado por Enzo Jensen Sirvent</p>
@@ -210,37 +443,13 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 </header>
 
 <div id="v-packs" class="view active">
-  <h2 style="margin:5px 0;">Tienda de Sobres</h2>
-  <div class="packs-row">
-    <div class="pack p-free24" id="pk-daily" style="background-image:url('freepack.png');">
-      <span style="background:rgba(0,0,0,0.8);padding:3px 10px;border-radius:10px;font-size:0.75rem;font-weight:900;color:var(--green);">DIARIO 24H</span>
-      <div class="price-tag" id="daily-timer" style="border-color:var(--green);color:var(--green);">🎁 GRATIS</div>
-    </div>
-    <div class="pack" id="pk-80" style="background-image:url('80pack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">1.000</div>
-    </div>
-    <div class="pack" id="pk-90" style="background-image:url('90pack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">4.000</div>
-    </div>
-    <div class="pack" id="pk-toty" style="background-image:url('totypack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">12.000</div>
-    </div>
-    <div class="pack" id="pk-elite" style="background-image:url('elitepack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">18.000</div>
-    </div>
-    <div class="pack" id="pk-leyenda" style="background-image:url('legendaspack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">24.000</div>
-    </div>
-    <div class="pack" id="pk-99" style="background-image:url('99pack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">30.000</div>
-    </div>
-    <div class="pack" id="pk-leg" style="background-image:url('premierpack.png');">
-      <div class="price-tag"><img src="estrella.png" class="coin-ico">100.000</div>
-    </div>
-  </div>
+  <h2 style="margin:5px 0;color:var(--gold);text-transform:uppercase;letter-spacing:1px;">Tienda Oficial de Sobres</h2>
+  <p style="color:#aaa;font-size:0.85rem;margin:0 0 8px;">1 carta por sobre • Walkouts 3D oficiales</p>
+  <div class="packs-row" id="packsGrid"></div>
 </div>
+
 <div id="v-team" class="view">
-  <h2 style="margin:5px 0 12px;">Pareja Titular</h2>
+  <h2 style="margin:5px 0 12px;color:var(--gold);text-transform:uppercase;">Pareja Titular</h2>
   <div class="stats-bar">
     <span>⭐ Media: <span id="tm-rat" style="color:var(--gold);">0</span></span>
     <span>⚡ Química: <span id="tm-chem" style="color:var(--green);">0</span>/100</span>
@@ -285,29 +494,34 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 </div>
 
 <div id="v-rewards" class="view">
-  <h2 style="margin:5px 0;">🗺️ Camino de 10 Niveles</h2>
-  <p style="color:#aaa;margin:0 0 10px;">Vence a cada pareja real para desbloquear el siguiente nivel y ganar premios</p>
-  <div class="road-map" id="road-list"></div>
+  <h2 style="margin:5px 0;color:var(--gold);text-transform:uppercase;">Circuito de Pádel • 10 Niveles</h2>
+  <p style="color:#aaa;margin:0 0 10px;">Vence a cada pareja real para desbloquear la siguiente cancha y ganar premios</p>
+  <div class="map-container" id="map-container"></div>
+</div>
+<div id="v-tops" class="view">
+  <div class="tops-container">
+    <div class="tops-header-banner">
+      <img src="coronasinfondo.png" alt="Corona" class="crown-header" />
+      <img src="tops.png" alt="TOPS" class="banner-tops" />
+    </div>
+    <div class="filter-bar">
+      <button class="f-btn active" id="top-f-wins" onclick="renderTops('wins')">🏆 Por Victorias</button>
+      <button class="f-btn" id="top-f-coins" onclick="renderTops('coins')">⭐ Por Estrellas</button>
+      <button class="f-btn" id="top-f-cards" onclick="renderTops('cards')">🃏 Por Cartas</button>
+    </div>
+    <section class="podium" id="tops-podium"></section>
+    <section class="list-wrapper" id="top-list"></section>
+  </div>
 </div>
 
-<div id="v-tops" class="view">
-  <h2 style="margin:5px 0;color:var(--gold);">🏆 RANKING MUNDIAL DE CLUBES</h2>
-  <p style="color:#aaa;margin:0 0 10px;">Los mejores jugadores de Padel Packs 26 en tiempo real</p>
-  <div class="filter-bar">
-    <button class="f-btn active" id="top-f-wins" onclick="renderTops('wins')">🏆 Por Victorias</button>
-    <button class="f-btn" id="top-f-coins" onclick="renderTops('coins')">⭐ Por Estrellas</button>
-    <button class="f-btn" id="top-f-cards" onclick="renderTops('cards')">🃏 Por Cartas</button>
-  </div>
-  <div class="top-list" id="top-list"></div>
-</div>
 <div id="v-courts" class="view">
-  <h2 style="margin:5px 0;">Personaliza tu Estadio</h2>
+  <h2 style="margin:5px 0;color:var(--gold);text-transform:uppercase;">Estadios & Canchas Oficiales</h2>
   <p style="color:#aaa;margin-bottom:15px;">Compra y equipa la pista donde jugará tu club</p>
   <div class="packs-row" id="courts-grid"></div>
 </div>
 
 <div id="v-profile" class="view">
-  <h2 style="margin:5px 0 15px;">🛡️ Personaliza tu Club</h2>
+  <h2 style="margin:5px 0 15px;color:var(--gold);text-transform:uppercase;">🛡️ Personaliza tu Club</h2>
   <div class="user-pill" style="max-width:520px;width:100%;">
     <div style="display:flex;align-items:center;gap:8px;text-align:left;">
       <img id="user-photo" src="logo1.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">
@@ -332,20 +546,61 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
 </div>
 
 <div id="v-club" class="view">
-  <h3 style="margin:0 0 10px;color:var(--gold);">Mi Álbum (<span id="hdr-c">0</span>/97)</h3>
-  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;">
-    <button id="btn-sell-dups" style="background:#ff9800;color:#000;font-weight:bold;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;">Vender Repetidas</button>
-    <button id="btn-rst" style="background:#d32f2f;color:#fff;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;">Reiniciar Todo</button>
+  <h2 style="margin:0 0 6px;color:var(--gold);text-transform:uppercase;">ÁLBUM OFICIAL DE CARTAS (<span id="hdr-c">0</span>/98)</h2>
+  <p style="color:#aaa;font-size:0.84rem;margin:0 0 12px;">Toca cualquier carta desbloqueada para abrir su ficha técnica oficial</p>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:8px;">
+    <button id="btn-sell-dups" style="background:#ff9800;color:#000;font-weight:900;border:none;padding:8px 16px;border-radius:10px;cursor:pointer;">Vender Repetidas</button>
+    <button id="btn-rst" style="background:#d32f2f;color:#fff;font-weight:900;border:none;padding:8px 16px;border-radius:10px;cursor:pointer;">Reiniciar Todo</button>
   </div>
-  <div class="filter-bar" id="club-pais-bar"></div>
-  <div class="filter-bar">
-    <button class="f-btn active" id="cl-pos-ALL" onclick="setFiltroClubPos('ALL')">Todas Pos.</button>
-    <button class="f-btn" id="cl-pos-REV" onclick="setFiltroClubPos('REV')">REV (Revés)</button>
-    <button class="f-btn" id="cl-pos-DRV" onclick="setFiltroClubPos('DRV')">DRV (Drive)</button>
+  <div class="album-controls">
+    <input type="text" id="searchInput" placeholder="Buscar jugador (ej. Tapia, Coello, Bela...)" />
+    <select id="countryFilter"><option value="ALL">Todos los países</option></select>
+    <select id="posFilter">
+      <option value="ALL">Todas las posiciones</option>
+      <option value="DRV">Drive (DRV)</option>
+      <option value="REV">Revés (REV)</option>
+    </select>
+    <select id="rarityFilter">
+      <option value="ALL">Todas las colecciones</option>
+      <option value="toty">TOTY Cards</option>
+      <option value="premier">Premier Cards (99)</option>
+      <option value="leyenda">Leyendas</option>
+      <option value="simple">Simple Actualidad</option>
+      <option value="oro">Simples Oro Actualidad</option>
+    </select>
+    <select id="sortSelect">
+      <option value="rating-desc">Mayor Media (99 → 81)</option>
+      <option value="rating-asc">Menor Media (81 → 99)</option>
+      <option value="name-asc">Nombre (A → Z)</option>
+      <option value="rem-desc">Mayor Remate (REM)</option>
+      <option value="def-desc">Mayor Defensa (DEF)</option>
+      <option value="fis-desc">Mayor Físico (FIS)</option>
+    </select>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="cards-grid" id="cardsGrid"></div>
 </div>
 
+<!-- MODAL FICHA TÉCNICA DE CARTA -->
+<div class="modal-backdrop" id="cardModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="profile-card">
+    <button class="close-btn" onclick="document.getElementById('cardModal').classList.remove('active')" title="Cerrar">✕</button>
+    <div class="profile-img-box"><img id="modalImg" src="" alt="" /></div>
+    <div class="profile-details">
+      <div class="profile-top-header">
+        <div class="profile-ovr" id="modalOvr">99</div>
+        <div class="profile-title-block">
+          <h2 id="modalName">JUGADOR</h2>
+          <div class="profile-sub-bar" id="modalSubBar"></div>
+        </div>
+      </div>
+      <div class="fip-table" id="modalFipTable"></div>
+      <div class="stats-bars" id="modalStats"></div>
+      <div class="bio-desc-box" id="modalBioDesc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SELECTOR DE PAREJA -->
 <div class="picker-modal" id="picker">
   <h2 style="color:var(--gold);margin:0 0 10px;">Elige un jugador de tu Club</h2>
   <div class="filter-bar" id="pk-pais-bar"></div>
@@ -355,22 +610,10 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
     <button class="f-btn" id="pk-pos-DRV" onclick="setFiltroPkPos('DRV')">DRV</button>
   </div>
   <button class="btn-sell" style="margin-top:8px;" onclick="document.getElementById('picker').classList.remove('active')">Cancelar</button>
-  <div class="grid" id="picker-grid"></div>
+  <div class="cards-grid" id="picker-grid" style="max-width:1100px;"></div>
 </div>
 
-<div class="bio-modal overlay" id="bio-modal" onclick="if(event.target===this)this.classList.remove('active')">
-  <div class="bio-card">
-    <img id="bio-img" src="">
-    <div class="bio-info">
-      <span class="bio-tag" id="bio-tier"></span>
-      <h2 id="bio-name" style="margin:0 0 5px;color:#fff;"></h2>
-      <p id="bio-sub" style="margin:0 0 12px;color:#aaa;font-weight:bold;"></p>
-      <div class="bio-stat"><strong style="color:var(--cyan);">⚡ Cualidad Principal:</strong><br><span id="bio-skill"></span></div>
-      <div class="bio-stat" style="border-color:var(--green);"><strong style="color:var(--green);">🎾 Estilo en Cancha:</strong><br><span id="bio-desc"></span></div>
-      <button class="btn-gold" style="margin-top:18px;width:100%;" onclick="document.getElementById('bio-modal').classList.remove('active')">Cerrar</button>
-    </div>
-  </div>
-</div>
+<!-- EMPAREJAMIENTO ONLINE -->
 <div class="mp-modal" id="mm-modal">
   <div class="mp-card">
     <img id="mm-logo" src="amistosologo.png" style="width:74px;height:74px;border-radius:14px;border:2px solid var(--gold);object-fit:cover;margin-bottom:6px;">
@@ -394,6 +637,7 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
   </div>
 </div>
 
+<!-- SALA PRIVADA -->
 <div class="mp-modal" id="mp-modal">
   <div class="mp-card">
     <h2 style="margin:0 0 6px;color:var(--cyan);">🔒 PARTIDA PRIVADA</h2>
@@ -429,49 +673,90 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-i
   </div>
 </div>
 
-<div class="overlay" id="ov">
-  <div id="live-arena" style="display:none;flex-direction:column;align-items:center;">
-    <div class="score-board" id="score-board"><span id="sc-name">TÚ</span> <span id="sc-me" style="color:var(--green);">0</span> - <span id="sc-riv" style="color:#ff5252;">0</span> <span id="sc-riv-name">RIVAL</span></div>
-    <div class="live-court" id="live-court">
-      <div class="shot-callout" id="shot-callout">¡VÍBORA!</div>
-      <div class="dot dot-rival" id="d-r1" style="top:22%;left:32%;"></div>
-      <div class="dot dot-rival" id="d-r2" style="top:22%;left:68%;"></div>
-      <div class="dot dot-me" id="d-m1" style="top:78%;left:32%;"></div>
-      <div class="dot dot-me" id="d-m2" style="top:78%;left:68%;"></div>
-      <div class="ball" id="ball" style="top:78%;left:32%;"></div>
+<!-- ESCENARIO WALKOUT 3D -->
+<div id="stage">
+  <div id="flash"></div>
+  <div id="pack-wrap">
+    <img id="pack" src="totypack.png" alt="Sobre" />
+    <div id="pack-hint">TOCA EL SOBRE PARA ABRIR</div>
+  </div>
+  <div id="clue-nation" class="clue-walkout">
+    <div class="pos-badge">
+      <img id="clueFlagImg" src="argentina.png" style="width:130px;height:85px;object-fit:cover;border-radius:10px;border:2px solid #ffd700;margin-bottom:10px;" />
+      <span class="pos-code" id="clueNationText">ARGENTINA</span>
+      <span class="pos-label">NACIONALIDAD</span>
     </div>
   </div>
-  <div id="match-end" class="rev-box" style="background:var(--panel);border:2px solid var(--gold);border-radius:18px;padding:24px;max-width:360px;width:90%;">
-    <img id="me-trofeo" src="trofeo.png" style="width:120px;height:120px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,0.6);object-fit:cover;margin-bottom:10px;">
-    <h2 id="me-title" style="margin:5px 0;font-size:1.5rem;"></h2>
-    <p id="me-sub" style="color:#ddd;font-weight:bold;margin:6px 0 18px;font-size:1rem;"></p>
-    <img id="me-btn-claim" src="reclamar.png" style="width:200px;cursor:pointer;border-radius:8px;" onclick="reclamarPremio()">
-    <img id="me-btn-exit" src="salir.png" style="width:200px;cursor:pointer;border-radius:8px;" onclick="cerrarResultado()">
+  <div id="clue-pos" class="clue-walkout">
+    <div class="pos-badge">
+      <span class="pos-code" id="cluePosText">REV</span>
+      <span class="pos-label">POSICIÓN</span>
+    </div>
   </div>
-  <div class="clue" id="clue"></div>
-  <div class="rev-box" id="rbox">
-    <div id="bdg" style="background:var(--green);color:#000;font-weight:bold;padding:4px 14px;border-radius:10px;margin-bottom:10px;letter-spacing:1px;">---</div>
-    <div class="flip-scene" id="flip-scene">
-      <div class="flip-card" id="flip-card">
-        <div class="flip-face flip-back">
-          <img src="logo1.jpg" id="back-card-logo" class="back-logo">
-          <strong style="color:var(--gold);letter-spacing:2px;font-size:1.05rem;">PADEL PACKS 26</strong>
-          <span class="flip-spec-txt" id="back-spec-txt">CARTA DE ORO</span>
-          <div class="flip-hold-bar"><div class="flip-hold-fill" id="flip-hold-fill"></div></div>
-          <small style="color:#ccc;font-weight:bold;font-size:0.75rem;">MANTÉN APRETADO PARA REVELAR</small>
-        </div>
-        <div class="flip-face flip-front">
-          <img id="rimg" src="">
-        </div>
+  <div id="clue-rank" class="clue-walkout">
+    <div class="pos-badge">
+      <span class="pos-code" id="clueRankText">99 OVR</span>
+      <span class="pos-label" id="clueRarityLabel">TOTY</span>
+    </div>
+  </div>
+  <img id="violin-bg" src="violinsinfondo.png" alt="Violín" />
+  <div id="final-reveal">
+    <div id="player-wrapper">
+      <div class="walkout-floor"></div>
+      <div class="walkout-beam"></div>
+      <img id="player-cutout" src="tapia.op.webp" alt="Walkout" />
+    </div>
+    <div id="card-column">
+      <div class="poster" id="posterCard" data-offset="14">
+        <div class="shine" id="posterShine"></div>
+      </div>
+      <div id="walkout-badge" style="margin-top:10px;background:var(--gold);color:#000;font-weight:900;padding:4px 14px;border-radius:999px;font-size:0.82rem;">¡NUEVA CARTA!</div>
+      <div class="walkout-actions">
+        <img src="reclamar.png" class="btn-claim-img" id="btn-reclamar" alt="Reclamar" />
+        <button class="btn-sell" id="btn-walkout-sell">Vender (+<img src="estrella.png" class="coin-ico"><span id="wk-sell-val">0</span>)</button>
       </div>
     </div>
-    <h3 id="rname" style="color:var(--gold);margin:10px 0;">???</h3>
-    <div class="actions-row" id="rev-actions" style="visibility:hidden;">
-      <button class="btn-gold" id="btn-ok">Guardar en Club</button>
-      <button class="btn-sell" id="btn-qsell">Vender (+<img src="estrella.png" class="coin-ico"><span id="qs-val">0</span>)</button>
+  </div>
+  <div id="bottom-vignette"></div>
+</div>
+
+<!-- SIMULADOR DE PARTIDO EN CANVAS PRO -->
+<div class="overlay" id="ov">
+  <div id="live-arena" style="display:none;flex-direction:column;align-items:center;">
+    <div class="sim-scoreboard">
+      <div class="sim-team-score">
+        <div class="sim-team-name" id="sc-name">TÚ</div>
+        <div class="sim-score-num" id="sc-me" style="color:#4ea8de;">0</div>
+      </div>
+      <div class="sim-vs-badge">A 3 PTS</div>
+      <div class="sim-team-score">
+        <div class="sim-team-name" id="sc-riv-name">RIVAL</div>
+        <div class="sim-score-num" id="sc-riv" style="color:#ff595e;">0</div>
+      </div>
+    </div>
+    <div class="sim-court-wrap">
+      <canvas id="padelCanvas" width="460" height="560"></canvas>
+      <div class="shot-callout" id="shot-callout">¡VÍBORA!</div>
+      <div class="status-banner" id="statusBanner">¡PUNTO!</div>
     </div>
   </div>
+
+  <div id="match-end" class="win-card" style="display:none;">
+    <h2 id="me-title" style="font-size:2rem;font-weight:900;color:#ffd700;text-transform:uppercase;margin:0 0 6px;">¡GANASTE!</h2>
+    <p id="me-sub" style="color:#fff;font-weight:bold;margin:0 0 14px;font-size:0.95rem;"></p>
+    <img id="me-trofeo" src="trofeo.png" style="width:115px;height:115px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,0.6);object-fit:cover;margin-bottom:10px;">
+    <div class="win-stars" id="me-stars">
+      <img src="estrella.png" alt="1">
+      <img src="estrella.png" alt="2">
+      <img src="estrella.png" alt="3">
+    </div>
+    <img id="me-btn-claim" src="reclamar.png" style="width:205px;cursor:pointer;border-radius:10px;margin-top:8px;" onclick="reclamarPremio()">
+    <img id="me-btn-exit" src="salir.png" style="width:205px;cursor:pointer;border-radius:10px;margin-top:8px;" onclick="cerrarResultado()">
+  </div>
 </div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
 <script>
 const FLAGS = {
   ARGENTINA: "argentina.png",
@@ -486,155 +771,205 @@ const FLAGS = {
   EMIRATOS: "emiratos.png",
   MEXICO: "mexico.png"
 };
+
+const WALKOUT_CUTOUTS = {
+  "tapia": "tapia.op.webp",
+  "coello": "coello.op.png",
+  "galán": "galan.op.webp",
+  "galan": "galan.op.webp",
+  "chingotto": "chingotto.op.webp",
+  "lebrón": "lebron.op.webp",
+  "lebron": "lebron.op.webp",
+  "augsburger": "augsburger.op.webp",
+  "stupaczuk": "stupaczuk.op.png",
+  "navarro": "navarro.op.webp",
+  "yanguas": "yanguas.op.webp",
+  "di nenno": "dinenno.op.webp",
+  "sanz": "jsanz.op.webp",
+  "nieto": "jnieto.op.webp",
+  "guerrero": "fguerrero.op.webp",
+  "alfonso": "galfonso.op.webp",
+  "libaak": "libaak.op.webp",
+  "leal": "jleal.op.png",
+  "tello": "jtello.op.webp",
+  "bergamini": "bergamini.op.webp"
+};
+
+/* Base de datos completa con las 5 categorías corregidas:
+   toty (12), leyenda (7), premier (7 doradas 99), simple (actualidad), oro (19 doradas 81-86) */
 const J = [
-{id:"coello",n:"Arturo Coello",m:99,v:5000,t:"toty",p:"ESPAÑA",pos:"DRV",i:"a.coello.jpg",w:5},
-{id:"galan",n:"Alejandro Galán",m:99,v:5000,t:"toty",p:"ESPAÑA",pos:"REV",i:"a.galan.jpg",w:5},
-{id:"tapia",n:"Agustín Tapia",m:99,v:5000,t:"toty",p:"ARGENTINA",pos:"REV",i:"a.tapia.jpg",w:5},
-{id:"chingotto",n:"Fede Chingotto",m:98,v:3500,t:"toty",p:"ARGENTINA",pos:"DRV",i:"f.chingotto.jpg",w:10},
-{id:"bergamini_toty",n:"Lucas Bergamini TOTY",m:98,v:3500,t:"toty",p:"BRASIL",pos:"DRV",i:"bergamini.jpg",w:10},
-{id:"lebron",n:"Juan Lebrón",m:97,v:2500,t:"toty",p:"ESPAÑA",pos:"DRV",i:"j.lebron.jpg",w:15},
-{id:"augsburger",n:"Leo Augsburger",m:97,v:2500,t:"toty",p:"ARGENTINA",pos:"REV",i:"l.augsburger.jpg",w:15},
-{id:"stupaczuk",n:"Franco Stupaczuk",m:96,v:1800,t:"toty",p:"ARGENTINA",pos:"REV",i:"f.stupaczuk.jpg",w:20},
-{id:"dinenno",n:"Martín Di Nenno",m:95,v:1500,t:"toty",p:"ARGENTINA",pos:"DRV",i:"di.nenno.jpg",w:25},
-{id:"sanz",n:"Jon Sanz",m:95,v:1500,t:"toty",p:"ESPAÑA",pos:"DRV",i:"j.sanz.jpg",w:25},
-{id:"yanguas",n:"Mike Yanguas",m:95,v:1500,t:"toty",p:"ESPAÑA",pos:"DRV",i:"m.yanguas.jpg",w:25},
-{id:"navarro",n:"Paquito Navarro",m:95,v:1500,t:"toty",p:"ESPAÑA",pos:"REV",i:"p.navarro.jpg",w:25},
-{id:"nieto",n:"Coki Nieto",m:94,v:1200,t:"toty",p:"ESPAÑA",pos:"REV",i:"coki.nieto.jpg",w:30},
-{id:"bela",n:"F. Belasteguín",m:99,v:5000,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"bela.jpg",w:5},
-{id:"jmdiaz",n:"Juan Martín Díaz",m:98,v:3500,t:"leyenda",p:"ESPAÑA",pos:"DRV",i:"jm.diaz.jpg",w:10},
-{id:"lasaigues",n:"A. Lasaigues",m:98,v:3500,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"a.Lasaigues.jpg",w:10},
-{id:"plima",n:"Pablo Lima",m:98,v:3500,t:"leyenda",p:"BRASIL",pos:"DRV",i:"p.lima.png",w:10},
-{id:"sanyo",n:"Sanyo Gutiérrez",m:96,v:1800,t:"leyenda",p:"ARGENTINA",pos:"DRV",i:"s.gutierrez.jpg",w:20},
-{id:"lamperti",n:"Miguel Lamperti",m:94,v:1200,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"m.lamperti.jpg",w:25},
-{id:"msanchez",n:"Maxi Sánchez",m:94,v:1200,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"m.sanchez.jpg",w:25},
-{id:"tapia_leg",n:"Tapia Legendary",m:99,v:50000,t:"legendary",p:"ARGENTINA",pos:"REV",i:"tapiaoro.png",w:10},
-{id:"coello_leg",n:"Coello Legendary",m:99,v:50000,t:"legendary",p:"ESPAÑA",pos:"DRV",i:"coellooro.png",w:10},
-{id:"galan_leg",n:"Galán Legendary",m:99,v:50000,t:"legendary",p:"ESPAÑA",pos:"REV",i:"galanoro.png",w:10},
-{id:"bela_leg",n:"Bela Legendary",m:99,v:50000,t:"legendary",p:"ARGENTINA",pos:"REV",i:"belasteguinoro.png",w:10},
-{id:"chingo_leg",n:"Chingotto Legendary",m:99,v:50000,t:"legendary",p:"ARGENTINA",pos:"DRV",i:"chingottooro.png",w:15},
-{id:"jmd_leg",n:"JM Díaz Legendary",m:99,v:50000,t:"legendary",p:"ESPAÑA",pos:"DRV",i:"juanmartinoro.png",w:15},
-{id:"lebron_leg",n:"Lebrón Legendary",m:99,v:50000,t:"legendary",p:"ESPAÑA",pos:"DRV",i:"lebronoro.png",w:15},
-{id:"s_tapia",n:"Agustín Tapia (Base)",m:98,v:2200,t:"base",p:"ARGENTINA",pos:"REV",i:"simpletapia.png",w:6},
-{id:"s_coello",n:"Arturo Coello (Base)",m:98,v:2200,t:"base",p:"ESPAÑA",pos:"DRV",i:"simplecoello.png",w:6},
-{id:"s_galan",n:"Alejandro Galán (Base)",m:97,v:1800,t:"base",p:"ESPAÑA",pos:"REV",i:"simplegalan.png",w:8},
-{id:"s_chingo",n:"Fede Chingotto (Base)",m:96,v:1500,t:"base",p:"ARGENTINA",pos:"DRV",i:"simplechingotto.png",w:10},
-{id:"s_lebron",n:"Juan Lebrón (Base)",m:94,v:1100,t:"base",p:"ESPAÑA",pos:"DRV",i:"simplelebron.png",w:14},
-{id:"s_yanguas",n:"Mike Yanguas (Base)",m:93,v:950,t:"base",p:"ESPAÑA",pos:"DRV",i:"simpleyanguas.png",w:16},
-{id:"s_navarro",n:"Paquito Navarro (Base)",m:93,v:950,t:"base",p:"ESPAÑA",pos:"REV",i:"simplenavarro.png",w:16},
-{id:"s_stupa",n:"Franco Stupaczuk (Base)",m:93,v:950,t:"base",p:"ARGENTINA",pos:"REV",i:"simplestupaczuk.png",w:16},
-{id:"s_martin",n:"Martín Di Nenno (Base)",m:92,v:850,t:"base",p:"ARGENTINA",pos:"DRV",i:"simplemartin.png",w:18},
-{id:"s_sanz",n:"Jon Sanz (Base)",m:92,v:850,t:"base",p:"ESPAÑA",pos:"DRV",i:"simple.sanz.png",w:18},
-{id:"tello",n:"Juan Tello",m:91,v:750,t:"base",p:"ARGENTINA",pos:"REV",i:"j.tello.png",w:20},
-{id:"vlibaak",n:"Valentino Libaak",m:91,v:750,t:"base",p:"ARGENTINA",pos:"DRV",i:"v.libaak.png",w:20},
-{id:"galfonso",n:"Gonzalo Alfonso",m:91,v:750,t:"base",p:"ARGENTINA",pos:"DRV",i:"g.alfonso.png",w:20},
-{id:"leal",n:"Javi Leal",m:91,v:750,t:"base",p:"ESPAÑA",pos:"REV",i:"javileal.png",w:20},
-{id:"jgonzalez",n:"Javi González",m:91,v:750,t:"base",p:"ESPAÑA",pos:"REV",i:"j.gonzalez.png",w:20},
-{id:"s_coki",n:"Coki Nieto (Base)",m:91,v:750,t:"base",p:"ESPAÑA",pos:"REV",i:"simple.coki.png",w:20},
-{id:"guerrero",n:"Fran Guerrero",m:91,v:750,t:"base",p:"ESPAÑA",pos:"DRV",i:"franguerrero.png",w:20},
-{id:"bergamini",n:"Lucas Bergamini",m:91,v:750,t:"base",p:"BRASIL",pos:"DRV",i:"bergamini.jpg",w:20},
-{id:"arcesimo",n:"Maxi Arce Simo",m:90,v:680,t:"base",p:"ARGENTINA",pos:"REV",i:"arce.simo.png",w:22},
-{id:"bautista",n:"Jairo Bautista",m:90,v:680,t:"base",p:"ESPAÑA",pos:"DRV",i:"j.bautista.png",w:22},
-{id:"ijofre",n:"Íñigo Jofre",m:90,v:680,t:"base",p:"EMIRATOS",pos:"REV",i:"i.jofre.png",w:22},
-{id:"depascual",n:"I. De Pascual",m:89,v:550,t:"base",p:"ARGENTINA",pos:"REV",i:"i.depascual.png",w:24},
-{id:"chozas",n:"Álex Chozas",m:89,v:550,t:"base",p:"ARGENTINA",pos:"REV",i:"alexchozas.png",w:24},
-{id:"jjimenez",n:"José Jiménez",m:89,v:550,t:"base",p:"ESPAÑA",pos:"DRV",i:"j.jimenez.png",w:24},
-{id:"magustin",n:"M. Agustín",m:88,v:500,t:"base",p:"ARGENTINA",pos:"REV",i:"m.agustin.png",w:25},
-{id:"hernandez",n:"Pol Hernández",m:88,v:500,t:"base",p:"ESPAÑA",pos:"DRV",i:"polhernandez.png",w:25},
-{id:"gala",n:"David Gala",m:88,v:500,t:"base",p:"ESPAÑA",pos:"REV",i:"davidgala.png",w:25},
-{id:"garrido",n:"Javi Garrido",m:88,v:500,t:"base",p:"ESPAÑA",pos:"REV",i:"j.garrido.png",w:25},
-{id:"goni",n:"A. Goñi",m:88,v:500,t:"base",p:"ESPAÑA",pos:"REV",i:"a.goñi.png",w:25},
-{id:"alonso",n:"Edu Alonso",m:88,v:500,t:"base",p:"ESPAÑA",pos:"DRV",i:"edualonso.png",w:25},
-{id:"esbri",n:"Juanlu Esbrí",m:88,v:500,t:"base",p:"ESPAÑA",pos:"REV",i:"j.esbri.png",w:25},
-{id:"arroyo",n:"Álex Arroyo",m:88,v:500,t:"base",p:"ESPAÑA",pos:"REV",i:"alexarroyo.png",w:25},
-{id:"perino",n:"Denis Perino",m:88,v:500,t:"base",p:"ITALIA",pos:"DRV",i:"perino.png",w:25},
-{id:"abbate",n:"Flavio Abbate",m:88,v:500,t:"base",p:"ITALIA",pos:"DRV",i:"abbate.png",w:25},
-{id:"caruso",n:"M. Caruso",m:88,v:500,t:"base",p:"ITALIA",pos:"REV",i:"caruso.png",w:25},
-{id:"sirvent",n:"Enzo Sirvent",m:88,v:500,t:"base",p:"ITALIA",pos:"REV",i:"sirvent.png",w:25},
-{id:"campagnolo",n:"Lucas Campagnolo",m:88,v:500,t:"base",p:"BRASIL",pos:"REV",i:"campagnolo.png",w:25},
-{id:"dominguez",n:"Facu Domínguez",m:87,v:450,t:"base",p:"ITALIA",pos:"REV",i:"dominguez.png",w:28},
-{id:"vilarino",n:"Nacho Vilariño",m:87,v:450,t:"base",p:"EMIRATOS",pos:"REV",i:"vilariño.png",w:28},
-{id:"atorre",n:"Agustín Torre",m:86,v:420,t:"base",p:"ARGENTINA",pos:"DRV",i:"a.torre.png",w:30},
-{id:"mabud",n:"Martín Abud",m:86,v:420,t:"base",p:"ARGENTINA",pos:"DRV",i:"m.abud.png",w:30},
-{id:"ayats",n:"Arnau Ayats",m:86,v:420,t:"base",p:"EMIRATOS",pos:"DRV",i:"ayats.png",w:30},
-{id:"dramos",n:"Diego Ramos",m:86,v:420,t:"base",p:"URUGUAY",pos:"DRV",i:"d.ramos.png",w:30},
-{id:"paraujo",n:"Pedro Araújo",m:86,v:420,t:"base",p:"PORTUGAL",pos:"DRV",i:"p.araujo.png",w:30},
-{id:"mdeus",n:"Miguel Deus",m:86,v:420,t:"base",p:"PORTUGAL",pos:"DRV",i:"m.deus.png",w:30},
-{id:"aguirre",n:"Tolito Aguirre",m:86,v:420,t:"base",p:"ARGENTINA",pos:"REV",i:"aguirreoro.png",w:30},
-{id:"jpablo",n:"J. Pablo",m:85,v:380,t:"base",p:"MEXICO",pos:"REV",i:"j.pablo.png",w:32},
-{id:"clement",n:"Clement Geens",m:85,v:380,t:"base",p:"BELGICA",pos:"REV",i:"clement.png",w:32},
-{id:"windahl",n:"Daniel Windahl",m:85,v:380,t:"base",p:"SUECIA",pos:"REV",i:"windahl.png",w:32},
-{id:"vasquez",n:"Simon Vasquez",m:85,v:380,t:"base",p:"SUECIA",pos:"DRV",i:"vasquez.png",w:32},
-{id:"tleygue",n:"Thomas Leygue",m:85,v:380,t:"base",p:"FRANCIA",pos:"REV",i:"t.leygue.png",w:32},
-{id:"cabeza",n:"Curro Cabeza",m:85,v:400,t:"base",p:"ESPAÑA",pos:"DRV",i:"cabezaoro.png",w:32},
-{id:"castano",n:"Diego Castaño",m:85,v:400,t:"base",p:"ESPAÑA",pos:"REV",i:"castanooro.png",w:32},
-{id:"piotto",n:"Ignacio Piotto",m:85,v:400,t:"base",p:"ARGENTINA",pos:"REV",i:"piottooro.png",w:32},
-{id:"diestro",n:"Antonio Diestro",m:85,v:400,t:"base",p:"ESPAÑA",pos:"REV",i:"diestrooro.png",w:32},
-{id:"barahona",n:"Javier Barahona",m:85,v:400,t:"base",p:"ESPAÑA",pos:"DRV",i:"barahonaoro.png",w:32},
-{id:"sanyo_base",n:"Sanyo Gutiérrez (Base)",m:85,v:400,t:"base",p:"ARGENTINA",pos:"DRV",i:"sanyooro.png",w:32},
-{id:"bergeron",n:"Johan Bergeron",m:84,v:350,t:"base",p:"FRANCIA",pos:"DRV",i:"bergeron.png",w:35},
-{id:"bblanque",n:"Bastien Blanqué",m:84,v:350,t:"base",p:"FRANCIA",pos:"REV",i:"b.blanque.png",w:35},
-{id:"capra",n:"Lucho Capra",m:84,v:360,t:"base",p:"ARGENTINA",pos:"DRV",i:"capraoro.png",w:35},
-{id:"xiscogil",n:"Xisco Gil",m:84,v:360,t:"base",p:"ESPAÑA",pos:"DRV",i:"giloro.png",w:35},
-{id:"sintes",n:"Marc Sintes",m:84,v:360,t:"base",p:"ESPAÑA",pos:"REV",i:"sintesoro.png",w:35},
-{id:"goenaga",n:"Enrique Goenaga",m:83,v:320,t:"base",p:"ESPAÑA",pos:"DRV",i:"goenagaoro.png",w:38},
-{id:"mourino",n:"Federico Mouriño",m:82,v:290,t:"base",p:"ARGENTINA",pos:"DRV",i:"mourinooro.png",w:40},
-{id:"rubini",n:"J. Rubini",m:82,v:290,t:"base",p:"ARGENTINA",pos:"DRV",i:"rubinioro.png",w:40},
-{id:"pereyra",n:"Ramiro Pereyra",m:82,v:290,t:"base",p:"ARGENTINA",pos:"REV",i:"pereyraoro.png",w:40},
-{id:"cassetta",n:"Simone Cassetta",m:81,v:260,t:"base",p:"ITALIA",pos:"REV",i:"cassettaoro.png",w:42},
-{id:"solano",n:"José Solano",m:81,v:260,t:"base",p:"ESPAÑA",pos:"DRV",i:"solanooro.png",w:42},
-{id:"naranjo",n:"Naranjo",m:81,v:260,t:"base",p:"ESPAÑA",pos:"DRV",i:"naranjooro.png",w:42},
-{id:"ortega",n:"M. Ortega",m:81,v:260,t:"base",p:"ESPAÑA",pos:"DRV",i:"ortegaoro.png",w:42},
-{id:"gonzalez_oro",n:"González",m:81,v:260,t:"base",p:"ESPAÑA",pos:"DRV",i:"gonzalezoro.png",w:42}
+  /* --- TOTY CARDS (12) --- */
+  {id:"coello",n:"Arturo Coello",m:99,v:5000,t:"toty",p:"ESPAÑA",pos:"DRV",i:"a.coello.jpg",w:5,rem:99,def:94,fis:99},
+  {id:"galan",n:"Alejandro Galán",m:99,v:5000,t:"toty",p:"ESPAÑA",pos:"REV",i:"a.galan.jpg",w:5,rem:99,def:97,fis:98},
+  {id:"tapia",n:"Agustín Tapia",m:99,v:5000,t:"toty",p:"ARGENTINA",pos:"REV",i:"a.tapia.jpg",w:5,rem:99,def:96,fis:97},
+  {id:"chingotto",n:"Fede Chingotto",m:98,v:3500,t:"toty",p:"ARGENTINA",pos:"DRV",i:"f.chingotto.jpg",w:10,rem:87,def:99,fis:98},
+  {id:"lebron",n:"Juan Lebrón",m:97,v:2500,t:"toty",p:"ESPAÑA",pos:"DRV",i:"j.lebron.jpg",w:15,rem:97,def:93,fis:97},
+  {id:"augsburger",n:"Leo Augsburger",m:97,v:2500,t:"toty",p:"ARGENTINA",pos:"REV",i:"l.augsburger.jpg",w:15,rem:99,def:89,fis:95},
+  {id:"stupaczuk",n:"Franco Stupaczuk",m:96,v:1800,t:"toty",p:"ARGENTINA",pos:"REV",i:"f.stupaczuk.jpg",w:20,rem:95,def:93,fis:97},
+  {id:"dinenno",n:"Martín Di Nenno",m:95,v:1500,t:"toty",p:"ARGENTINA",pos:"DRV",i:"di.nenno.jpg",w:25,rem:85,def:98,fis:96},
+  {id:"sanz",n:"Jon Sanz",m:95,v:1500,t:"toty",p:"ESPAÑA",pos:"DRV",i:"j.sanz.jpg",w:25,rem:92,def:93,fis:98},
+  {id:"yanguas",n:"Mike Yanguas",m:95,v:1500,t:"toty",p:"ESPAÑA",pos:"DRV",i:"m.yanguas.jpg",w:25,rem:92,def:95,fis:96},
+  {id:"navarro",n:"Paquito Navarro",m:95,v:1500,t:"toty",p:"ESPAÑA",pos:"REV",i:"p.navarro.jpg",w:25,rem:93,def:94,fis:91},
+  {id:"nieto",n:"Coki Nieto",m:94,v:1200,t:"toty",p:"ESPAÑA",pos:"REV",i:"coki.nieto.jpg",w:30,rem:86,def:98,fis:97},
+
+  /* --- LEYENDAS (7) --- */
+  {id:"bela",n:"F. Belasteguín",m:99,v:5000,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"bela.jpg",w:5,rem:94,def:99,fis:97},
+  {id:"jmdiaz",n:"Juan Martín Díaz",m:98,v:3500,t:"leyenda",p:"ESPAÑA",pos:"DRV",i:"jm.diaz.jpg",w:10,rem:97,def:94,fis:95},
+  {id:"lasaigues",n:"A. Lasaigues",m:98,v:3500,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"a.Lasaigues.jpg",w:10,rem:96,def:97,fis:95},
+  {id:"plima",n:"Pablo Lima",m:98,v:3500,t:"leyenda",p:"BRASIL",pos:"DRV",i:"p.lima.png",w:10,rem:96,def:97,fis:99},
+  {id:"sanyo",n:"Sanyo Gutiérrez",m:96,v:1800,t:"leyenda",p:"ARGENTINA",pos:"DRV",i:"s.gutierrez.jpg",w:20,rem:90,def:96,fis:90},
+  {id:"lamperti",n:"Miguel Lamperti",m:94,v:1200,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"m.lamperti.jpg",w:25,rem:98,def:89,fis:91},
+  {id:"msanchez",n:"Maxi Sánchez",m:94,v:1200,t:"leyenda",p:"ARGENTINA",pos:"REV",i:"m.sanchez.jpg",w:25,rem:94,def:94,fis:96},
+
+  /* --- PREMIER CARDS (7) --- */
+  {id:"tapia_leg",n:"Tapia Premier",m:99,v:50000,t:"premier",p:"ARGENTINA",pos:"REV",i:"tapiaoro.png",w:10,rem:99,def:97,fis:98},
+  {id:"coello_leg",n:"Coello Premier",m:99,v:50000,t:"premier",p:"ESPAÑA",pos:"DRV",i:"coellooro.png",w:10,rem:99,def:96,fis:99},
+  {id:"galan_leg",n:"Galán Premier",m:99,v:50000,t:"premier",p:"ESPAÑA",pos:"REV",i:"galanoro.png",w:10,rem:99,def:98,fis:99},
+  {id:"bela_leg",n:"Bela Premier",m:99,v:50000,t:"premier",p:"ARGENTINA",pos:"REV",i:"belasteguinoro.png",w:10,rem:94,def:99,fis:97},
+  {id:"chingo_leg",n:"Chingotto Premier",m:99,v:50000,t:"premier",p:"ARGENTINA",pos:"DRV",i:"chingottooro.png",w:15,rem:89,def:99,fis:99},
+  {id:"jmd_leg",n:"JM Díaz Premier",m:99,v:50000,t:"premier",p:"ESPAÑA",pos:"DRV",i:"juanmartinoro.png",w:15,rem:98,def:95,fis:96},
+  {id:"lebron_leg",n:"Lebrón Premier",m:99,v:50000,t:"premier",p:"ESPAÑA",pos:"DRV",i:"lebronoro.png",w:15,rem:98,def:95,fis:98},
+
+  /* --- SIMPLE ACTUALIDAD (Parte 1) --- */
+  {id:"s_tapia",n:"Agustín Tapia (Simple)",m:98,v:2200,t:"simple",p:"ARGENTINA",pos:"REV",i:"simpletapia.png",w:6,rem:98,def:95,fis:96},
+  {id:"s_coello",n:"Arturo Coello (Simple)",m:98,v:2200,t:"simple",p:"ESPAÑA",pos:"DRV",i:"simplecoello.png",w:6,rem:98,def:93,fis:98},
+  {id:"s_galan",n:"Alejandro Galán (Simple)",m:97,v:1800,t:"simple",p:"ESPAÑA",pos:"REV",i:"simplegalan.png",w:8,rem:97,def:95,fis:97},
+  {id:"s_chingo",n:"Fede Chingotto (Simple)",m:96,v:1500,t:"simple",p:"ARGENTINA",pos:"DRV",i:"simplechingotto.png",w:10,rem:86,def:98,fis:97},
+  {id:"s_lebron",n:"Juan Lebrón (Simple)",m:94,v:1100,t:"simple",p:"ESPAÑA",pos:"DRV",i:"simplelebron.png",w:14,rem:95,def:91,fis:95},
+  {id:"s_yanguas",n:"Mike Yanguas (Simple)",m:93,v:950,t:"simple",p:"ESPAÑA",pos:"DRV",i:"simpleyanguas.png",w:16,rem:90,def:93,fis:94},
+  {id:"s_navarro",n:"Paquito Navarro (Simple)",m:93,v:950,t:"simple",p:"ESPAÑA",pos:"REV",i:"simplenavarro.png",w:16,rem:92,def:92,fis:90},
+  {id:"s_stupa",n:"Franco Stupaczuk (Simple)",m:93,v:950,t:"simple",p:"ARGENTINA",pos:"REV",i:"simplestupaczuk.png",w:16,rem:93,def:91,fis:95},
+  {id:"s_martin",n:"Martín Di Nenno (Simple)",m:92,v:850,t:"simple",p:"ARGENTINA",pos:"DRV",i:"simplemartin.png",w:18,rem:84,def:96,fis:94},
+  {id:"s_sanz",n:"Jon Sanz (Simple)",m:92,v:850,t:"simple",p:"ESPAÑA",pos:"DRV",i:"simple.sanz.png",w:18,rem:90,def:91,fis:95},
+  /* --- SIMPLE ACTUALIDAD (Parte 2) --- */
+  {id:"tello",n:"Juan Tello",m:91,v:750,t:"simple",p:"ARGENTINA",pos:"REV",i:"j.tello.png",w:20,rem:96,def:87,fis:93},
+  {id:"vlibaak",n:"Valentino Libaak",m:91,v:750,t:"simple",p:"ARGENTINA",pos:"DRV",i:"v.libaak.png",w:20,rem:92,def:90,fis:93},
+  {id:"galfonso",n:"Gonzalo Alfonso",m:91,v:750,t:"simple",p:"ARGENTINA",pos:"DRV",i:"g.alfonso.png",w:20,rem:92,def:90,fis:91},
+  {id:"leal",n:"Javi Leal",m:91,v:750,t:"simple",p:"ESPAÑA",pos:"REV",i:"javileal.png",w:20,rem:96,def:87,fis:92},
+  {id:"jgonzalez",n:"Javi González",m:91,v:750,t:"simple",p:"ESPAÑA",pos:"REV",i:"j.gonzalez.png",w:20,rem:88,def:95,fis:94},
+  {id:"s_coki",n:"Coki Nieto (Simple)",m:91,v:750,t:"simple",p:"ESPAÑA",pos:"REV",i:"simple.coki.png",w:20,rem:85,def:96,fis:95},
+  {id:"guerrero",n:"Fran Guerrero",m:91,v:750,t:"simple",p:"ESPAÑA",pos:"DRV",i:"franguerrero.png",w:20,rem:90,def:92,fis:94},
+  {id:"bergamini",n:"Lucas Bergamini",m:91,v:750,t:"simple",p:"BRASIL",pos:"DRV",i:"bergamini.jpg",w:20,rem:84,def:95,fis:92},
+  {id:"arcesimo",n:"Maxi Arce Simo",m:90,v:680,t:"simple",p:"ARGENTINA",pos:"REV",i:"arce.simo.png",w:22,rem:91,def:90,fis:90},
+  {id:"bautista",n:"Jairo Bautista",m:90,v:680,t:"simple",p:"ESPAÑA",pos:"DRV",i:"j.bautista.png",w:22,rem:93,def:88,fis:91},
+  {id:"ijofre",n:"Íñigo Jofre",m:90,v:680,t:"simple",p:"EMIRATOS",pos:"REV",i:"i.jofre.png",w:22,rem:88,def:91,fis:92},
+  {id:"depascual",n:"I. De Pascual",m:89,v:550,t:"simple",p:"ARGENTINA",pos:"REV",i:"i.depascual.png",w:24,rem:91,def:88,fis:90},
+  {id:"chozas",n:"Álex Chozas",m:89,v:550,t:"simple",p:"ARGENTINA",pos:"REV",i:"alexchozas.png",w:24,rem:94,def:85,fis:90},
+  {id:"jjimenez",n:"José Jiménez",m:89,v:550,t:"simple",p:"ESPAÑA",pos:"DRV",i:"j.jimenez.png",w:24,rem:91,def:88,fis:91},
+  {id:"cardona",n:"Pablo Cardona",m:89,v:550,t:"simple",p:"ESPAÑA",pos:"DRV",i:"p.cardona.png",w:24,rem:94,def:85,fis:89},
+  {id:"aruiz",n:"Álex Ruiz",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"DRV",i:"a.ruiz.png",w:25,rem:91,def:87,fis:87},
+  {id:"magustin",n:"M. Agustín",m:88,v:500,t:"simple",p:"ARGENTINA",pos:"REV",i:"m.agustin.png",w:25,rem:90,def:86,fis:90},
+  {id:"hernandez",n:"Pol Hernández",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"DRV",i:"polhernandez.png",w:25,rem:90,def:86,fis:89},
+  {id:"gala",n:"David Gala",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"REV",i:"davidgala.png",w:25,rem:90,def:86,fis:89},
+  {id:"garrido",n:"Javi Garrido",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"REV",i:"j.garrido.png",w:25,rem:90,def:86,fis:89},
+  {id:"goni",n:"A. Goñi",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"REV",i:"a.goñi.png",w:25,rem:90,def:86,fis:89},
+  {id:"alonso",n:"Edu Alonso",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"DRV",i:"edualonso.png",w:25,rem:90,def:86,fis:89},
+  {id:"esbri",n:"Juanlu Esbrí",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"REV",i:"j.esbri.png",w:25,rem:90,def:86,fis:89},
+  {id:"arroyo",n:"Álex Arroyo",m:88,v:500,t:"simple",p:"ESPAÑA",pos:"REV",i:"alexarroyo.png",w:25,rem:90,def:86,fis:89},
+  {id:"perino",n:"Denis Perino",m:88,v:500,t:"simple",p:"ITALIA",pos:"DRV",i:"perino.png",w:25,rem:90,def:86,fis:89},
+  {id:"abbate",n:"Flavio Abbate",m:88,v:500,t:"simple",p:"ITALIA",pos:"DRV",i:"abbate.png",w:25,rem:90,def:86,fis:89},
+  {id:"caruso",n:"M. Caruso",m:88,v:500,t:"simple",p:"ITALIA",pos:"REV",i:"caruso.png",w:25,rem:89,def:87,fis:90},
+  {id:"sirvent",n:"Enzo Sirvent",m:88,v:500,t:"simple",p:"ITALIA",pos:"REV",i:"sirvent.png",w:25,rem:89,def:86,fis:91},
+  {id:"campagnolo",n:"Lucas Campagnolo",m:88,v:500,t:"simple",p:"BRASIL",pos:"REV",i:"campagnolo.png",w:25,rem:93,def:89,fis:94},
+  {id:"dominguez",n:"Facu Domínguez",m:87,v:450,t:"simple",p:"ITALIA",pos:"REV",i:"dominguez.png",w:28,rem:88,def:86,fis:89},
+  {id:"vilarino",n:"Nacho Vilariño",m:87,v:450,t:"simple",p:"EMIRATOS",pos:"REV",i:"vilariño.png",w:28,rem:89,def:86,fis:89},
+  {id:"atorre",n:"Agustín Torre",m:86,v:420,t:"simple",p:"ARGENTINA",pos:"DRV",i:"a.torre.png",w:30,rem:89,def:84,fis:87},
+  {id:"mabud",n:"Martín Abud",m:86,v:420,t:"simple",p:"ARGENTINA",pos:"DRV",i:"m.abud.png",w:30,rem:89,def:84,fis:88},
+  {id:"ayats",n:"Arnau Ayats",m:86,v:420,t:"simple",p:"EMIRATOS",pos:"DRV",i:"ayats.png",w:30,rem:89,def:84,fis:87},
+  {id:"dramos",n:"Diego Ramos",m:86,v:420,t:"simple",p:"URUGUAY",pos:"DRV",i:"d.ramos.png",w:30,rem:84,def:88,fis:86},
+  {id:"paraujo",n:"Pedro Araújo",m:86,v:420,t:"simple",p:"PORTUGAL",pos:"DRV",i:"p.araujo.png",w:30,rem:90,def:84,fis:89},
+  {id:"mdeus",n:"Miguel Deus",m:86,v:420,t:"simple",p:"PORTUGAL",pos:"DRV",i:"m.deus.png",w:30,rem:89,def:88,fis:90},
+  {id:"jpablo",n:"J. Pablo",m:85,v:380,t:"simple",p:"MEXICO",pos:"REV",i:"j.pablo.png",w:32,rem:88,def:80,fis:86},
+  {id:"clement",n:"Clement Geens",m:85,v:380,t:"simple",p:"BELGICA",pos:"REV",i:"clement.png",w:32,rem:88,def:84,fis:88},
+  {id:"windahl",n:"Daniel Windahl",m:85,v:380,t:"simple",p:"SUECIA",pos:"REV",i:"windahl.png",w:32,rem:90,def:82,fis:89},
+  {id:"vasquez",n:"Simon Vasquez",m:85,v:380,t:"simple",p:"SUECIA",pos:"DRV",i:"vasquez.png",w:32,rem:89,def:83,fis:89},
+  {id:"tleygue",n:"Thomas Leygue",m:85,v:380,t:"simple",p:"FRANCIA",pos:"REV",i:"t.leygue.png",w:32,rem:90,def:84,fis:89},
+  {id:"bergeron",n:"Johan Bergeron",m:84,v:350,t:"simple",p:"FRANCIA",pos:"DRV",i:"bergeron.png",w:35,rem:81,def:87,fis:88},
+  {id:"bblanque",n:"Bastien Blanqué",m:84,v:350,t:"simple",p:"FRANCIA",pos:"REV",i:"b.blanque.png",w:35,rem:88,def:82,fis:87},
+
+  /* --- SIMPLES ORO ACTUALIDAD (19) --- */
+  {id:"aguirre",n:"Tolito Aguirre",m:86,v:420,t:"oro",p:"ARGENTINA",pos:"REV",i:"aguirreoro.png",w:30,rem:88,def:83,fis:84},
+  {id:"cabeza",n:"Curro Cabeza",m:85,v:400,t:"oro",p:"ESPAÑA",pos:"DRV",i:"cabezaoro.png",w:32,rem:85,def:85,fis:85},
+  {id:"castano",n:"Diego Castaño",m:85,v:400,t:"oro",p:"ESPAÑA",pos:"REV",i:"castanooro.png",w:32,rem:85,def:85,fis:85},
+  {id:"piotto",n:"Ignacio Piotto",m:85,v:400,t:"oro",p:"ARGENTINA",pos:"REV",i:"piottooro.png",w:32,rem:86,def:84,fis:85},
+  {id:"diestro",n:"Antonio Diestro",m:85,v:400,t:"oro",p:"ESPAÑA",pos:"REV",i:"diestrooro.png",w:32,rem:86,def:84,fis:85},
+  {id:"barahona",n:"Javier Barahona",m:85,v:400,t:"oro",p:"ESPAÑA",pos:"DRV",i:"barahonaoro.png",w:32,rem:82,def:86,fis:85},
+  {id:"sanyo_base",n:"Sanyo Gutiérrez (Oro)",m:85,v:400,t:"oro",p:"ARGENTINA",pos:"DRV",i:"sanyooro.png",w:32,rem:84,def:87,fis:83},
+  {id:"capra",n:"Lucho Capra",m:84,v:360,t:"oro",p:"ARGENTINA",pos:"DRV",i:"capraoro.png",w:35,rem:84,def:85,fis:83},
+  {id:"xiscogil",n:"Xisco Gil",m:84,v:360,t:"oro",p:"ESPAÑA",pos:"DRV",i:"giloro.png",w:35,rem:83,def:85,fis:84},
+  {id:"sintes",n:"Marc Sintes",m:84,v:360,t:"oro",p:"ESPAÑA",pos:"REV",i:"sintesoro.png",w:35,rem:84,def:84,fis:84},
+  {id:"goenaga",n:"Enrique Goenaga",m:83,v:320,t:"oro",p:"ESPAÑA",pos:"DRV",i:"goenagaoro.png",w:38,rem:83,def:83,fis:83},
+  {id:"mourino",n:"Federico Mouriño",m:82,v:290,t:"oro",p:"ARGENTINA",pos:"DRV",i:"mourinooro.png",w:40,rem:82,def:82,fis:82},
+  {id:"rubini",n:"J. Rubini",m:82,v:290,t:"oro",p:"ARGENTINA",pos:"DRV",i:"rubinioro.png",w:40,rem:82,def:82,fis:82},
+  {id:"pereyra",n:"Ramiro Pereyra",m:82,v:290,t:"oro",p:"ARGENTINA",pos:"REV",i:"pereyraoro.png",w:40,rem:82,def:82,fis:82},
+  {id:"cassetta",n:"Simone Cassetta",m:81,v:260,t:"oro",p:"ITALIA",pos:"REV",i:"cassettaoro.png",w:42,rem:81,def:81,fis:81},
+  {id:"solano",n:"José Solano",m:81,v:260,t:"oro",p:"ESPAÑA",pos:"DRV",i:"solanooro.png",w:42,rem:81,def:81,fis:81},
+  {id:"naranjo",n:"Naranjo",m:81,v:260,t:"oro",p:"ESPAÑA",pos:"DRV",i:"naranjooro.png",w:42,rem:81,def:81,fis:81},
+  {id:"ortega",n:"M. Ortega",m:81,v:260,t:"oro",p:"ESPAÑA",pos:"DRV",i:"ortegaoro.png",w:42,rem:81,def:81,fis:81},
+  {id:"gonzalez_oro",n:"González",m:81,v:260,t:"oro",p:"ESPAÑA",pos:"DRV",i:"gonzalezoro.png",w:42,rem:81,def:81,fis:81}
+];
+const PACKS = [
+  { id: "daily", name: "Sobre Diario 24H", img: "freepack.png", price: 0, desc: "Recompensa gratuita cada 24h (Cartas Simple / Oro).", isDaily: true, filter: x => x.m >= 80 && x.m < 90 },
+  { id: "pack80", name: "Sobre +80", img: "80pack.png", price: 1000, desc: "1 carta garantizada (+81) de Simple u Oro.", filter: x => x.m >= 80 && x.t !== "premier" },
+  { id: "pack90", name: "Sobre +90", img: "90pack.png", price: 4000, desc: "1 carta de valoración 90 o superior.", filter: x => x.m >= 90 && x.t !== "premier" },
+  { id: "toty", name: "Sobre TOTY", img: "totypack.png", price: 12000, desc: "1 carta exclusiva TOTY (94 a 99).", filter: x => x.t === "toty" },
+  { id: "elite", name: "Sobre Élite +97", img: "elitepack.png", price: 18000, desc: "1 superestrella de valoración 97 o superior.", filter: x => x.m >= 97 && x.t !== "premier" },
+  { id: "leyenda", name: "Sobre Leyendas", img: "legendaspack.png", price: 24000, desc: "1 carta histórica de la colección Leyenda.", filter: x => x.t === "leyenda" },
+  { id: "pack99", name: "Sobre +99 Corona", img: "99pack.png", price: 30000, desc: "1 carta de media máxima 99 garantizada.", filter: x => x.m === 99 && x.t !== "premier" },
+  { id: "premier", name: "Sobre Premier 99", img: "premierpack.png", price: 100000, desc: "1 carta dorada exclusiva Premier Card (99).", filter: x => x.t === "premier" }
 ];
 
 const CANCHAS = [
-{id:"c1",n:"Pista Básica",p:0,i:"basicacancha.jpg",excl:false},
-{id:"c2",n:"Red Bull Blue",p:2000,i:"cancha3.jpg",excl:false},
-{id:"c3",n:"Premier Padel",p:4000,i:"premier1.jpg",excl:false},
-{id:"c4",n:"Black Edition",p:8000,i:"cancha2.jpg",excl:false},
-{id:"c5",n:"Elite Club",p:20000,i:"cancha20k.jpg",excl:false},
-{id:"c6",n:"Astra Major",p:50000,i:"cancha50k.jpg",excl:false},
-{id:"c7",n:"Cancha Gris (Nivel 5)",p:0,i:"cancharecompensa.jpg",excl:true},
-{id:"c8",n:"Cancha Suprema (Nivel 10)",p:0,i:"cancharecompensaultima.jpg",excl:true}
+  {id:"c1",n:"Pista Básica",p:0,i:"basicacancha.jpg",excl:false,desc:"Pista oficial azul de entrenamiento incluida de serie."},
+  {id:"c2",n:"Red Bull Blue",p:2000,i:"cancha3.jpg",excl:false,desc:"Pista central azul edición especial Red Bull."},
+  {id:"c3",n:"Premier Padel",p:4000,i:"premier1.jpg",excl:false,desc:"Moqueta azul oficial del circuito Premier Padel."},
+  {id:"c4",n:"Black Edition",p:8000,i:"cancha2.jpg",excl:false,desc:"Pista nocturna de moqueta negra edición Red Bull."},
+  {id:"c5",n:"Elite Club",p:20000,i:"cancha20k.jpg",excl:false,desc:"Pista verde esmeralda exclusiva Elite Padel Club."},
+  {id:"c6",n:"Astra Major",p:50000,i:"cancha50k.jpg",excl:false,desc:"Estadio de lujo color rubí con iluminación neón Astra."},
+  {id:"c7",n:"Cancha Gris (Nivel 5)",p:0,i:"cancharecompensa.jpg",excl:true,desc:"Exclusiva al vencer el Nivel 5 del Circuito."},
+  {id:"c8",n:"Cancha Suprema (Nivel 10)",p:0,i:"cancharecompensaultima.jpg",excl:true,desc:"Trofeo máximo al conquistar el Nivel 10."}
 ];
+
 const REWARDS_MAP = [
-{lvl:1,title:"⚡ NIVEL 1: LEYGUE & BLANQUÉ",rival:"Leygue & Blanqué",power:85,type:"coins",val:2500,rwImg:"dinero.png",rwTxt:"+2.500 ⭐"},
-{lvl:2,title:"🔥 NIVEL 2: WINDHAL & VASQUEZ",rival:"Windahl & Vasquez",power:88,type:"coins",val:4000,rwImg:"dinero.png",rwTxt:"+4.000 ⭐"},
-{lvl:3,title:"⚡ NIVEL 3: CHOZAS & ALONSO",rival:"Chozas & Alonso",power:91,type:"coins",val:6500,rwImg:"dinero.png",rwTxt:"+6.500 ⭐"},
-{lvl:4,title:"💥 NIVEL 4: TELLO & LIBAAK",rival:"Tello & Libaak",power:94,type:"coins",val:9500,rwImg:"dinero.png",rwTxt:"+9.500 ⭐"},
-{lvl:5,title:"🏟️ NIVEL 5: PAQUITO & YANGUAS",rival:"Paquito & Yanguas",power:97,type:"court",val:"cancharecompensa.jpg",rwImg:"cancharecompensa.jpg",rwTxt:"Cancha Gris"},
-{lvl:6,title:"👑 NIVEL 6: STUPA & DI NENNO",rival:"Stupa & Di Nenno",power:100,type:"coins",val:18000,rwImg:"dinero.png",rwTxt:"+18.000 ⭐"},
-{lvl:7,title:"💎 NIVEL 7: GALÁN & CHINGOTTO",rival:"Galán & Chingotto",power:103,type:"coins",val:26000,rwImg:"dinero.png",rwTxt:"+26.000 ⭐"},
-{lvl:8,title:"🏆 NIVEL 8: BELA & PABLO LIMA",rival:"Bela & Pablo Lima",power:105,type:"coins",val:38000,rwImg:"dinero.png",rwTxt:"+38.000 ⭐"},
-{lvl:9,title:"🚀 NIVEL 9: BELA & JM DÍAZ",rival:"Bela & JM Díaz",power:107,type:"coins",val:55000,rwImg:"dinero.png",rwTxt:"+55.000 ⭐"},
-{lvl:10,title:"🌟 NIVEL 10: TAPIA & COELLO",rival:"Tapia & Coello",power:109,type:"both",val:80000,court:"cancharecompensaultima.jpg",rwImg:"cancharecompensaultima.jpg",rwTxt:"Cancha Final + 80k ⭐"}
+  {lvl:1,title:"NIVEL 1",nombre:"Club Barrio • Leygue & Blanqué",rival:"Leygue & Blanqué",power:85,type:"coins",val:2500,rwImg:"dinero.png",rwTxt:"+2.500 ⭐",x:50,y:60},
+  {lvl:2,title:"NIVEL 2",nombre:"Cancha Cristal • Windahl & Vasquez",rival:"Windahl & Vasquez",power:88,type:"coins",val:4000,rwImg:"dinero.png",rwTxt:"+4.000 ⭐",x:78,y:160},
+  {lvl:3,title:"NIVEL 3",nombre:"Torneo Local • Chozas & Alonso",rival:"Chozas & Alonso",power:91,type:"coins",val:6500,rwImg:"dinero.png",rwTxt:"+6.500 ⭐",x:72,y:260},
+  {lvl:4,title:"NIVEL 4",nombre:"Pista Azul • Tello & Libaak",rival:"Tello & Libaak",power:94,type:"coins",val:9500,rwImg:"dinero.png",rwTxt:"+9.500 ⭐",x:32,y:360},
+  {lvl:5,title:"NIVEL 5",nombre:"Copa Primavera • Paquito & Yanguas",rival:"Paquito & Yanguas",power:97,type:"court",val:"cancharecompensa.jpg",rwImg:"cancharecompensa.jpg",rwTxt:"Cancha Gris",x:25,y:460},
+  {lvl:6,title:"NIVEL 6",nombre:"Club Indoor • Stupa & Di Nenno",rival:"Stupa & Di Nenno",power:100,type:"coins",val:18000,rwImg:"dinero.png",rwTxt:"+18.000 ⭐",x:62,y:560},
+  {lvl:7,title:"NIVEL 7",nombre:"Open Nocturno • Galán & Chingotto",rival:"Galán & Chingotto",power:103,type:"coins",val:26000,rwImg:"dinero.png",rwTxt:"+26.000 ⭐",x:78,y:660},
+  {lvl:8,title:"NIVEL 8",nombre:"Master Regional • Bela & Lima",rival:"Bela & Pablo Lima",power:105,type:"coins",val:38000,rwImg:"dinero.png",rwTxt:"+38.000 ⭐",x:45,y:760},
+  {lvl:9,title:"NIVEL 9",nombre:"Semifinal Pro • Bela & JM Díaz",rival:"Bela & JM Díaz",power:107,type:"coins",val:55000,rwImg:"dinero.png",rwTxt:"+55.000 ⭐",x:26,y:860},
+  {lvl:10,title:"NIVEL 10",nombre:"Final Mundial • Tapia & Coello",rival:"Tapia & Coello",power:109,type:"both",val:80000,court:"cancharecompensaultima.jpg",rwImg:"cancharecompensaultima.jpg",rwTxt:"Cancha Final + 80k ⭐",x:50,y:965}
 ];
+
 const LOGOS = ["logo1.jpg","logo2.jpg","logo3.jpg","logo4.jpg","logo5.jpg","logo6.jpg","logo7.png","logo8.jpg","logo9.jpg","logo10.jpg"];
 const RIVALES_MODO = {
   amistoso: [{n:"Chozas & Alonso",p:87},{n:"Leal & Libaak",p:90},{n:"Sirvent & Perino",p:88},{n:"Leygue & Blanqué",p:85}],
   p2: [{n:"Stupa & Di Nenno",p:95},{n:"Paquito & Yanguas",p:95},{n:"Tello & Alfonso",p:93},{n:"Nieto & Sanz",p:94}],
   p1: [{n:"Tapia & Coello",p:106},{n:"Galán & Chingotto",p:104},{n:"Lebrón & Augsburger",p:103},{n:"Bela & JM Díaz",p:105}]
 };
+
 const BIO = {
-coello:{s:"Potencia y Bloqueo Total",d:"Zurdo letal en la red; domina el juego aéreo y define puntos desde cualquier zona."},
-galan:{s:"Ritmo Frenético y Volea",d:"Despliegue físico imparable, bloqueo agresivo y remate explosivo."},
-tapia:{s:"Magia y Muñeca Única",d:"Golpes de fantasía, salidas de pared imposibles y velocidad eléctrica en el remate."},
-chingotto:{s:"Defensa Imposible",d:"El muro del circuito; devuelve pelotas increíbles desde el fondo y ordena el punto."},
-bergamini:{s:"Regularidad y Reflejos",d:"Sólido desde el drive, gran lectura táctica y velocidad de piernas en defensa."},
-lebron:{s:"Remate Eléctrico",d:"Explosividad pura, bajada de pared agresiva y dominio total de los tiempos."},
-bela:{s:"Mentalidad de Leyenda",d:"16 años N.º 1 del mundo; el mejor globo y lectura táctica de la historia."},
-jmdiaz:{s:"Reflejos Sobrenaturales",d:"La mano más rápida y creativa que pisó una pista de pádel."},
-plima:{s:"El Cañón de Porto Alegre",d:"Zurdo histórico, defensa de acero y compañero mítico de Belasteguín."},
-sirvent:{s:"Talento Ítalo-Argentino",d:"Versatilidad y pegada explosiva desde el revés con estilo propio."},
-capra:{s:"Zurda de Clase Mundial",d:"Control quirúrgico de la bandeja y gran visión táctica desde el drive."},
-aguirre:{s:"El Mago del Show",d:"Golpes imposibles por la espalda, salidas de pista y talento puro."},
-tapia_leg:{s:"LEGENDARY: La Magia Absoluta",d:"Versión máxima de Premier Padel: creatividad y definición nivel 99."},
-coello_leg:{s:"LEGENDARY: El Rey del Aire",d:"Versión máxima de Premier Padel: potencia aérea imparable."},
-galan_leg:{s:"LEGENDARY: Fuerza Total",d:"Versión máxima de Premier Padel: velocidad y bloqueo perfecto."},
-bela_leg:{s:"LEGENDARY: El Eterno N.º 1",d:"Versión máxima de Premier Padel: historia pura y mentalidad ganadora."},
-chingo_leg:{s:"LEGENDARY: Muralla Humana",d:"Versión máxima de Premier Padel: defensa infranqueable."},
-jmd_leg:{s:"LEGENDARY: Mano de Oro",d:"Versión máxima de Premier Padel: reflejos únicos en la red."},
-lebron_leg:{s:"LEGENDARY: El Lobo",d:"Versión máxima de Premier Padel: explosividad sin límites."}
+  coello:{s:"Potencia y Bloqueo Total",d:"Zurdo letal en la red; domina el juego aéreo y define puntos desde cualquier zona."},
+  galan:{s:"Ritmo Frenético y Volea",d:"Despliegue físico imparable, bloqueo agresivo y remate explosivo."},
+  tapia:{s:"Magia y Muñeca Única",d:"Golpes de fantasía, salidas de pared imposibles y velocidad eléctrica en el remate."},
+  chingotto:{s:"Defensa Imposible",d:"El muro del circuito; devuelve pelotas increíbles desde el fondo y ordena el punto."},
+  bergamini:{s:"Regularidad y Reflejos",d:"Sólido desde el drive, gran lectura táctica y velocidad de piernas en defensa."},
+  lebron:{s:"Remate Eléctrico",d:"Explosividad pura, bajada de pared agresiva y dominio total de los tiempos."},
+  bela:{s:"Mentalidad de Leyenda",d:"16 años N.º 1 del mundo; el mejor globo y lectura táctica de la historia."},
+  jmdiaz:{s:"Reflejos Sobrenaturales",d:"La mano más rápida y creativa que pisó una pista de pádel."},
+  plima:{s:"El Cañón de Porto Alegre",d:"Zurdo histórico, defensa de acero y compañero mítico de Belasteguín."},
+  sirvent:{s:"Talento Ítalo-Argentino",d:"Versatilidad y pegada explosiva desde el revés con estilo propio."},
+  capra:{s:"Zurda de Clase Mundial",d:"Control quirúrgico de la bandeja y gran visión táctica desde el drive."},
+  aguirre:{s:"El Mago del Show",d:"Golpes imposibles por la espalda, salidas de pista y talento puro."},
+  tapia_leg:{s:"PREMIER CARD: La Magia Absoluta",d:"Versión máxima de Premier Padel: creatividad y definición nivel 99."},
+  coello_leg:{s:"PREMIER CARD: El Rey del Aire",d:"Versión máxima de Premier Padel: potencia aérea imparable."},
+  galan_leg:{s:"PREMIER CARD: Fuerza Total",d:"Versión máxima de Premier Padel: velocidad y bloqueo perfecto."},
+  bela_leg:{s:"PREMIER CARD: El Eterno N.º 1",d:"Versión máxima de Premier Padel: historia pura y mentalidad ganadora."},
+  chingo_leg:{s:"PREMIER CARD: Muralla Humana",d:"Versión máxima de Premier Padel: defensa infranqueable."},
+  jmd_leg:{s:"PREMIER CARD: Mano de Oro",d:"Versión máxima de Premier Padel: reflejos únicos en la red."},
+  lebron_leg:{s:"PREMIER CARD: El Lobo",d:"Versión máxima de Premier Padel: explosividad sin límites."}
 };
 
 const DB_ROOT = "https://" + "padel-packs-26-default-rtdb" + ".firebaseio.com";
@@ -651,8 +986,17 @@ let misCanchas = JSON.parse(localStorage.getItem('p_canchas')) || ["basicacancha
 let canchaEq = localStorage.getItem('p_cancha_eq') || "basicacancha.jpg";
 let clubData = JSON.parse(localStorage.getItem('p_club_data')) || { name: "MI CLUB", logo: "logo1.jpg", color: "#ffffff" };
 let lastDaily = parseInt(localStorage.getItem('p_daily')) || 0;
-let currentUid = null, cartaActual = null, slotEditando = null, fClub = { pais: 'ALL', pos: 'ALL' }, fPk = { pais: 'ALL', pos: 'ALL' };
+let currentUid = null, cartaActual = null, slotEditando = null, fPk = { pais: 'ALL', pos: 'ALL' };
 const flagImg = (p, cls="mini-flag") => FLAGS[p] ? `<img src="${FLAGS[p]}" class="${cls}" alt="${p}">` : p;
+
+function showToast(text) {
+  const t = document.getElementById("toastMsg");
+  if (!t) return;
+  t.textContent = text;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
 function saveLocal() {
   if (team.rev && !inv[team.rev]) team.rev = null;
   if (team.drv && !inv[team.drv]) team.drv = null;
@@ -664,7 +1008,7 @@ function saveLocal() {
   localStorage.setItem('p_canchas', JSON.stringify(misCanchas));
   localStorage.setItem('p_cancha_eq', canchaEq);
   document.getElementById('hdr-c').innerText = Object.keys(inv).length;
-  document.getElementById('coins-txt').innerText = coins;
+  document.getElementById('coins-txt').innerText = coins.toLocaleString("es-AR");
   document.getElementById('tm-wins').innerText = wins;
 }
 
@@ -682,6 +1026,7 @@ window.entrarAlJuego = () => {
   m.volume = 0.45;
   m.play().catch(()=>{});
 };
+
 window.toggleMusic = () => {
   const m = document.getElementById('bg-music'), b = document.getElementById('btn-music');
   if (m.paused) { m.play(); b.innerText = "🔊"; }
@@ -691,19 +1036,8 @@ window.toggleMusic = () => {
 function aplicarPerfil() {
   document.getElementById('hdr-logo').src = clubData.logo;
   document.getElementById('start-logo').src = clubData.logo;
-  const bLogo = document.getElementById('back-card-logo');
-  if (bLogo) bLogo.src = clubData.logo;
   document.getElementById('hdr-club-name').innerText = clubData.name;
 }
-
-function crearFiltrosPais() {
-  const paises = ['ALL', ...Object.keys(FLAGS)];
-  ['club-pais-bar', 'pk-pais-bar'].forEach((barId, idx) => {
-    const bar = document.getElementById(barId);
-    bar.innerHTML = paises.map(p => `<button class="f-btn ${p==='ALL'?'active':''}" id="${idx===0?'cl':'pk'}-p-${p}" onclick="${idx===0?'setFiltroClubPais':'setFiltroPkPais'}('${p}')">${p==='ALL'?'Todos':flagImg(p)}</button>`).join('');
-  });
-}
-crearFiltrosPais();
 
 function setTab(id) {
   ['packs','team','rewards','tops','courts','profile','club'].forEach(t => {
@@ -711,6 +1045,7 @@ function setTab(id) {
     const btn = document.getElementById('t-'+t);
     if (btn) btn.classList.toggle('active', t===id);
   });
+  if(id==='packs') renderPacks();
   if(id==='club') renderClub();
   if(id==='team') renderTeam();
   if(id==='rewards') renderRewards();
@@ -725,11 +1060,14 @@ document.getElementById('t-tops').onclick = () => setTab('tops');
 document.getElementById('t-courts').onclick = () => setTab('courts');
 document.getElementById('t-club').onclick = () => setTab('club');
 document.getElementById('t-profile').onclick = () => setTab('profile');
-document.getElementById('btn-bonus').onclick = () => { coins += 1000; save(); };
+document.getElementById('btn-bonus').onclick = () => { coins += 1000; save(); showToast("+1.000 estrellas añadidas"); };
 
+/* TOPS CON PODIO 3D EN TIEMPO REAL */
 window.renderTops = async (criterio='wins') => {
   ['wins','coins','cards'].forEach(c => document.getElementById('top-f-'+c).classList.toggle('active', c===criterio));
+  const podiumEl = document.getElementById('tops-podium');
   const tl = document.getElementById('top-list');
+  podiumEl.innerHTML = '';
   tl.innerHTML = '<p style="color:var(--cyan);">Cargando Ranking Mundial...</p>';
   try {
     const res = await fetch(`${DB_USERS}.json`);
@@ -744,22 +1082,37 @@ window.renderTops = async (criterio='wins') => {
       cards: u.inv ? Object.keys(u.inv).length : (u.cardsCount || 0)
     }));
     lista.sort((a, b) => b[criterio] - a[criterio]);
-    tl.innerHTML = lista.slice(0, 25).map((u, idx) => {
+
+    const top3 = lista.slice(0, 3);
+    podiumEl.innerHTML = top3.map((u, idx) => {
       const pos = idx + 1;
-      const medal = pos === 1 ? 'top1.png' : (pos === 2 ? 'top2.png' : (pos === 3 ? 'top3.png' : 'alltops.png'));
-      const rankCls = pos <= 3 ? `rank-${pos}` : '';
+      const medal = pos === 1 ? 'top1.png' : (pos === 2 ? 'top2.png' : 'top3.png');
       const esMio = u.uid === currentUid;
-      const statTxt = criterio === 'wins' ? `🏆 ${u.wins} Victorias` : (criterio === 'coins' ? `⭐ ${u.coins.toLocaleString()}` : `🃏 ${u.cards}/97 Cartas`);
-      return `<div class="top-row ${rankCls}">
-        <div style="display:flex;align-items:center;gap:10px;text-align:left;">
-          <img src="${medal}" class="top-medal">
-          <img src="${u.logo}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
+      const statTxt = criterio === 'wins' ? `🏆 ${u.wins} VIC` : (criterio === 'coins' ? `⭐ ${u.coins.toLocaleString()}` : `🃏 ${u.cards}/${J.length}`);
+      return `<div class="podium-card rank-${pos}">
+        ${pos === 1 ? '<img src="trofeo.png" alt="Trofeo" class="trophy-badge" />' : ''}
+        <img src="${medal}" alt="Top ${pos}" class="rank-icon" />
+        <img src="${u.logo}" class="podium-club-logo" />
+        <div class="podium-name" style="color:${esMio ? 'var(--green)' : '#fff'};">${u.name} ${esMio ? '(TÚ)' : ''}</div>
+        <div class="podium-pts">${statTxt}</div>
+      </div>`;
+    }).join('');
+
+    tl.innerHTML = lista.slice(3, 25).map((u, idx) => {
+      const pos = idx + 4;
+      const esMio = u.uid === currentUid;
+      const statTxt = criterio === 'wins' ? `🏆 ${u.wins}` : (criterio === 'coins' ? `⭐ ${u.coins.toLocaleString()}` : `🃏 ${u.cards}/${J.length}`);
+      return `<div class="list-item">
+        <div class="item-left">
+          <div class="item-pos">#${pos}</div>
+          <img src="alltops.png" class="item-icon" />
+          <img src="${u.logo}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
           <div>
-            <strong style="color:${esMio?'var(--green)':'#fff'};font-size:0.95rem;">#${pos} ${u.name} ${esMio?'(TÚ)':''}</strong>
-            <small style="color:#aaa;display:block;">🏆 ${u.wins} • ⭐ ${u.coins} • 🃏 ${u.cards}</small>
+            <strong style="color:${esMio?'var(--green)':'#fff'};font-size:0.92rem;">${u.name} ${esMio?'(TÚ)':''}</strong>
+            <small style="color:#aaa;display:block;font-size:0.75rem;">🏆 ${u.wins} • ⭐ ${u.coins.toLocaleString()} • 🃏 ${u.cards}</small>
           </div>
         </div>
-        <span style="background:rgba(255,215,0,0.15);border:1px solid var(--gold);color:var(--gold);padding:4px 10px;border-radius:10px;font-weight:900;font-size:0.82rem;">${statTxt}</span>
+        <div class="item-score">${statTxt}</div>
       </div>`;
     }).join('');
   } catch (e) {
@@ -767,39 +1120,69 @@ window.renderTops = async (criterio='wins') => {
   }
 };
 
-window.animarNodoNivel = (el) => {
-  el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped');
-  setTimeout(() => el.classList.remove('tapped'), 450);
-};
+/* CIRCUITO DE NIVELES SVG */
 window.jugarNivel = (lvl) => {
   const r = REWARDS_MAP.find(x => x.lvl === lvl);
   if (!r) return;
-  if (lvl > 1 && !rwClaimed.includes(lvl - 1)) { alert("🔒 Primero debes ganar y reclamar el Nivel " + (lvl - 1) + "."); return; }
+  if (lvl > 1 && !rwClaimed.includes(lvl - 1)) { showToast("🔒 Primero vence el Nivel " + (lvl - 1)); return; }
   renderTeam();
   jugarPartido(r.title, r.power, r.type === 'coins' ? r.val : (r.type === 'both' ? r.val : 0), r.rival, r);
 };
+
 function renderRewards() {
-  const rl = document.getElementById('road-list'); rl.innerHTML = '';
-  REWARDS_MAP.forEach(r => {
-    const done = rwClaimed.includes(r.lvl);
-    const unlocked = r.lvl === 1 || rwClaimed.includes(r.lvl - 1);
-    rl.innerHTML += `<div class="road-node ${done?'done':(unlocked?'unlocked':'')}" onclick="animarNodoNivel(this)">
-      <div style="display:flex;align-items:center;gap:10px;text-align:left;">
-        <div class="lvl-badge">${done?'✓':r.lvl}</div>
-        <div>
-          <strong class="lvl-title-glow">${r.title}</strong>
-          <small style="color:#aaa;display:block;margin-top:2px;">Rival: ${r.rival} • Poder: ${r.power}</small>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-        <div class="rw-preview"><img src="${r.rwImg}"><span style="font-size:0.78rem;font-weight:bold;color:var(--gold);">${r.rwTxt}</span></div>
-        ${done ? '<span style="color:var(--green);font-weight:900;font-size:0.8rem;">✅ COMPLETADO</span>' :
-          (unlocked ? `<button class="btn-gold" style="padding:6px 16px;font-size:0.82rem;" onclick="event.stopPropagation();jugarNivel(${r.lvl})">⚔️ JUGAR</button>` :
-          '<span style="color:#777;font-size:0.78rem;font-weight:bold;">🔒 BLOQUEADO</span>')}
-      </div>
-    </div>`;
+  const mapContainer = document.getElementById('map-container');
+  const anchoBase = 450, altoBase = 1050;
+  let pathD = "";
+  REWARDS_MAP.forEach((nivel, index) => {
+    const px = (nivel.x / 100) * anchoBase;
+    const py = nivel.y;
+    if (index === 0) pathD += `M ${px} ${py}`;
+    else {
+      const prev = REWARDS_MAP[index - 1];
+      const prevX = (prev.x / 100) * anchoBase;
+      const midY = (prev.y + py) / 2;
+      pathD += ` C ${prevX} ${midY}, ${px} ${midY}, ${px} ${py}`;
+    }
+  });
+
+  mapContainer.innerHTML = `
+    <svg class="path-svg" viewBox="0 0 ${anchoBase} ${altoBase}" preserveAspectRatio="none">
+      <path d="${pathD}" class="path-line-bg" />
+      <path d="${pathD}" class="path-line-dash" />
+    </svg>
+  `;
+
+  REWARDS_MAP.forEach(nivel => {
+    const done = rwClaimed.includes(nivel.lvl);
+    const unlocked = nivel.lvl === 1 || rwClaimed.includes(nivel.lvl - 1);
+    const estado = done ? 'completed' : (unlocked ? 'current' : 'locked');
+    const estrellas = done ? 3 : 0;
+
+    const node = document.createElement('div');
+    node.className = `level-node ${estado}`;
+    node.style.left = `${nivel.x}%`;
+    node.style.top = `${nivel.y}px`;
+
+    const contenidoBtn = estado === 'locked' ? '🔒' : (done ? '✓' : nivel.lvl);
+    let estrellasHTML = '';
+    for (let i = 1; i <= 3; i++) {
+      estrellasHTML += `<img src="estrella.png" class="${i <= estrellas ? '' : 'empty'}" alt="Estrella">`;
+    }
+
+    node.innerHTML = `
+      <div class="level-btn">${contenidoBtn}</div>
+      <div class="level-stars">${estrellasHTML}</div>
+      <div class="club-tag">${nivel.nombre} • ${nivel.rwTxt}</div>
+    `;
+    node.addEventListener('click', () => {
+      if (estado !== 'locked') jugarNivel(nivel.lvl);
+      else showToast("🔒 Nivel bloqueado");
+    });
+    mapContainer.appendChild(node);
   });
 }
+
+/* PERFIL Y ESTADIOS */
 function renderProfile() {
   document.getElementById('in-club-name').value = clubData.name;
   document.getElementById('in-dot-color').value = clubData.color;
@@ -820,7 +1203,7 @@ window.guardarPerfil = () => {
   localStorage.setItem('p_club_data', JSON.stringify(clubData));
   aplicarPerfil();
   save();
-  alert("✅ ¡Club guardado! Tu equipo ahora se llama " + clubData.name);
+  showToast("✅ ¡Club guardado: " + clubData.name + "!");
 };
 
 function renderCourts() {
@@ -830,64 +1213,179 @@ function renderCourts() {
     const tiene = c.excl ? (rwNivel && rwClaimed.includes(rwNivel.lvl)) : misCanchas.includes(c.i);
     if (!tiene && canchaEq === c.i) canchaEq = "basicacancha.jpg";
     const eq = canchaEq === c.i;
-    let btn = '';
-    if (eq) btn = '<button class="btn-gold" style="background:var(--green);">✅ Equipada</button>';
-    else if (tiene) btn = `<button class="btn-gold" onclick="equiparCancha('${c.i}')">Equipar</button>`;
-    else if (c.excl) btn = `<button class="btn-gold" style="background:#333;color:#aaa;cursor:not-allowed;">🔒 Nivel ${rwNivel ? rwNivel.lvl : '?'}</button>`;
-    else btn = `<button class="btn-gold" onclick="comprarCancha('${c.i}',${c.p})">Comprar <img src="estrella.png" class="coin-ico">${c.p}</button>`;
-    cg.innerHTML += `<div class="slot" style="width:190px;border:2px solid ${eq?'var(--green)':'#2a3147'};">
-    <img src="${c.i}" class="card-img">
-    <strong style="margin:8px 0;">${c.n}</strong>${btn}
-    </div>`;
+    let btnClass = "buy-btn";
+    let btnHtml = "";
+    let clickAction = null;
+
+    if (eq) {
+      btnClass += " equipped";
+      btnHtml = "CANCHA EQUIPADA ✓";
+    } else if (tiene) {
+      btnClass += " owned";
+      btnHtml = "EQUIPAR CANCHA";
+      clickAction = () => equiparCancha(c.i);
+    } else if (c.excl) {
+      btnClass += " owned";
+      btnHtml = `🔒 NIVEL ${rwNivel ? rwNivel.lvl : '?'}`;
+    } else {
+      btnHtml = `<img src="estrella.png" class="coin-ico"> ${c.p.toLocaleString("es-AR")}`;
+      clickAction = () => comprarCancha(c.i, c.p);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'shop-card';
+    card.innerHTML = `
+      <img src="${c.i}" class="court-img" alt="${c.n}" />
+      <div class="item-title">${c.n}</div>
+      <div class="item-desc">${c.desc || ''}</div>
+      <button class="${btnClass}">${btnHtml}</button>
+    `;
+    if (clickAction) card.querySelector('button').addEventListener('click', clickAction);
+    cg.appendChild(card);
   });
 }
+
 window.comprarCancha = (img, precio) => {
-  if (coins < precio) { alert("Te faltan monedas (cuesta " + precio + ")."); return; }
+  if (coins < precio) { showToast("Estrellas insuficientes"); return; }
   coins -= precio; misCanchas.push(img); canchaEq = img; save(); renderCourts();
+  showToast("¡Cancha comprada y equipada!");
 };
 window.equiparCancha = (img) => {
-  const c = CANCHAS.find(x => x.i === img);
-  if (c && c.excl) {
-    const rwNivel = REWARDS_MAP.find(r => r.val === img || r.court === img);
-    if (!rwNivel || !rwClaimed.includes(rwNivel.lvl)) { alert("🔒 Primero gana y reclama el Nivel " + (rwNivel ? rwNivel.lvl : '') + "."); return; }
-  }
   canchaEq = img; save(); renderCourts();
+  showToast("Cancha equipada ✓");
 };
 
-window.setFiltroClubPais = (val) => {
-  fClub.pais = val;
-  ['ALL', ...Object.keys(FLAGS)].forEach(p => { const b = document.getElementById('cl-p-'+p); if(b) b.classList.toggle('active', fClub.pais === p); });
-  renderClub();
+/* ÁLBUM OFICIAL DE CARTAS CON ESTADÍSTICAS Y PARALLAX 3D */
+const rarityNames = {
+  toty: "TOTY Card",
+  premier: "Premier Card",
+  leyenda: "Leyenda",
+  simple: "Simple Actualidad",
+  oro: "Simple Oro"
 };
-window.setFiltroClubPos = (val) => {
-  fClub.pos = val;
-  ['ALL','REV','DRV'].forEach(pos => document.getElementById('cl-pos-'+pos).classList.toggle('active', fClub.pos === pos));
-  renderClub();
-};
+
+(function initAlbumFilters() {
+  const cFilter = document.getElementById("countryFilter");
+  const uniqueCountries = [...new Set(J.map(p => p.p))].sort();
+  uniqueCountries.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    cFilter.appendChild(opt);
+  });
+  ["searchInput", "countryFilter", "posFilter", "rarityFilter", "sortSelect"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(id === "searchInput" ? "input" : "change", renderClub);
+  });
+})();
+
 function renderClub() {
-  const g = document.getElementById('grid'); g.innerHTML = '';
-  J.filter(x => (fClub.pais === 'ALL' || x.p === fClub.pais) && (fClub.pos === 'ALL' || x.pos === fClub.pos)).sort((a,b)=>b.m-a.m).forEach(x => {
-    const c = inv[x.id] || 0;
-    g.innerHTML += `<div class="slot ${c?'':'locked'}">
-    ${c>1?`<div class="cnt">x${c}</div>`:''}
-    <img src="${x.i}" class="card-img" style="${c>0?'cursor:pointer;':''}" onclick="${c>0?`verCarta('${x.id}')`:''}">
-    <div style="margin-top:6px;font-weight:bold;">${c?x.n:'???'}</div>
-    <small style="color:#aaa;">${x.pos} • ${flagImg(x.p)}</small>
-    ${c>0?`<button class="btn-mini-sell" onclick="venderUna('${x.id}')">Vender (+<img src="estrella.png" class="coin-ico">${x.v})</button>`:''}
-    </div>`;
+  const grid = document.getElementById("cardsGrid");
+  if (!grid) return;
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const country = document.getElementById("countryFilter").value;
+  const pos = document.getElementById("posFilter").value;
+  const rarity = document.getElementById("rarityFilter").value;
+  const sort = document.getElementById("sortSelect").value;
+
+  let filtered = J.filter(p => {
+    const matchesName = p.n.toLowerCase().includes(q);
+    const matchesCountry = country === "ALL" || p.p === country;
+    const matchesPos = pos === "ALL" || p.pos === pos;
+    const matchesRarity = rarity === "ALL" || p.t === rarity;
+    return matchesName && matchesCountry && matchesPos && matchesRarity;
+  });
+
+  filtered.sort((a, b) => {
+    if (sort === "rating-desc") return b.m - a.m || (b.rem || 85) - (a.rem || 85);
+    if (sort === "rating-asc") return a.m - b.m;
+    if (sort === "name-asc") return a.n.localeCompare(b.n);
+    if (sort === "rem-desc") return (b.rem || 85) - (a.rem || 85);
+    if (sort === "def-desc") return (b.def || 85) - (a.def || 85);
+    if (sort === "fis-desc") return (b.fis || 85) - (a.fis || 85);
+    return 0;
+  });
+
+  grid.innerHTML = "";
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;color:#888;">No se encontraron cartas con esos filtros.</div>';
+    return;
+  }
+
+  filtered.forEach(p => {
+    const count = inv[p.id] || 0;
+    const card = document.createElement("div");
+    card.className = "card-item" + (count ? "" : " locked");
+
+    if (count > 0) {
+      card.addEventListener("mousemove", e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `translateY(-8px) scale(1.03) rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+      });
+      card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+    }
+
+    card.innerHTML = `
+      ${count > 1 ? `<div class="cnt">x${count}</div>` : ''}
+      <div class="card-img-wrap"><img src="${p.i}" alt="${p.n}" loading="lazy" /></div>
+      <div class="card-meta">
+        <div class="card-header-row">
+          <span class="player-name">${count ? p.n : '???'}</span>
+          <span class="badge-pos ${p.pos}">${p.m} ${p.pos}</span>
+        </div>
+        <div class="card-sub-row">
+          <span>${flagImg(p.p)}</span>
+          <span class="rarity-tag ${p.t}">${rarityNames[p.t] || p.t}</span>
+        </div>
+        ${count > 0 ? `<button class="btn-mini-sell">Vender (+<img src="estrella.png" class="coin-ico">${p.v.toLocaleString("es-AR")})</button>` : ''}
+      </div>
+    `;
+
+    if (count > 0) {
+      card.querySelector(".card-img-wrap").addEventListener("click", () => verCarta(p.id));
+      card.querySelector(".btn-mini-sell").addEventListener("click", e => {
+        e.stopPropagation();
+        venderUna(p.id);
+      });
+    }
+    grid.appendChild(card);
   });
 }
+
 window.verCarta = (id) => {
-  const j = J.find(x => x.id === id);
+  const p = J.find(x => x.id === id);
+  if (!p) return;
   const info = BIO[id] || { s: "Jugador Profesional", d: "Integrante oficial del circuito internacional con gran nivel en cancha." };
-  document.getElementById('bio-img').src = j.i;
-  document.getElementById('bio-tier').innerText = j.t.toUpperCase() + " • MEDIA " + j.m;
-  document.getElementById('bio-name').innerText = j.n;
-  document.getElementById('bio-sub').innerHTML = `${flagImg(j.p)} ${j.p}  |  Posición: ${j.pos}`;
-  document.getElementById('bio-skill').innerText = info.s;
-  document.getElementById('bio-desc').innerText = info.d;
-  document.getElementById('bio-modal').classList.add('active');
+  document.getElementById("modalImg").src = p.i;
+  document.getElementById("modalOvr").textContent = p.m;
+  document.getElementById("modalName").textContent = p.n;
+  const ladoTexto = p.pos === "DRV" ? "Derecha (DRV)" : "Revés (REV)";
+  document.getElementById("modalSubBar").innerHTML = `${flagImg(p.p)} ${p.p}  |  ${ladoTexto}  |  ${rarityNames[p.t] || p.t}`;
+
+  document.getElementById("modalFipTable").innerHTML = [
+    { label: "VALORACIÓN", val: p.m + " OVR" },
+    { label: "POSICIÓN", val: p.pos },
+    { label: "COLECCIÓN", val: rarityNames[p.t] || p.t }
+  ].map(item => `<div class="fip-cell"><div class="fip-cell-label">${item.label}</div><div class="fip-cell-val">${item.val}</div></div>`).join("");
+
+  document.getElementById("modalStats").innerHTML = [
+    { label: "REMATE (REM)", val: p.rem || p.m },
+    { label: "DEFENSA (DEF)", val: p.def || p.m },
+    { label: "FÍSICO (FIS)", val: p.fis || p.m }
+  ].map(st => `
+    <div class="stat-row">
+      <div class="stat-label"><span>${st.label}</span><span>${st.val}</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${st.val}%"></div></div>
+    </div>
+  `).join("");
+
+  document.getElementById("modalBioDesc").innerHTML = `<strong style="color:var(--cyan);">⚡ ${info.s}:</strong> ${info.d}`;
+  document.getElementById("cardModal").classList.add("active");
 };
+
+/* QUÍMICA DEL EQUIPO Y SELECTOR */
 function renderTeam() {
   const pRev = J.find(x => x.id === team.rev), pDrv = J.find(x => x.id === team.drv);
   document.getElementById('slot-rev').innerHTML = pRev ? `<img src="${pRev.i}"><strong style="margin-top:6px;">${pRev.n} (${pRev.pos})</strong>` : `<h3 style="color:#90caf9;margin:0;">REVÉS (REV)</h3><p style="font-size:0.85rem;color:#ddd;">Toca para elegir</p>`;
@@ -921,7 +1419,7 @@ function renderTeam() {
       if (esParejaReal) { chem += 50; det.push("🔥 ¡Pareja Oficial del Circuito! (+50)"); }
       else {
         if (pRev.p === pDrv.p) { chem += 30; det.push(`✅ Mismo país: ${pRev.p} (+30)`); }
-        if (pRev.t === pDrv.t) { chem += 20; det.push("✅ Misma categoría (+20)"); }
+        if (pRev.t === pDrv.t) { chem += 20; det.push("✅ Misma colección (+20)"); }
       }
     }
   }
@@ -934,6 +1432,12 @@ function renderTeam() {
   document.getElementById('chem-bar').style.background = chem >= 80 ? "#00e676" : (chem >= 50 ? "#ffd700" : "#ff5252");
   document.getElementById('chem-desc').innerText = det.join(" | ");
 }
+
+(function crearFiltrosPicker() {
+  const paises = ['ALL', ...Object.keys(FLAGS)];
+  const bar = document.getElementById('pk-pais-bar');
+  if (bar) bar.innerHTML = paises.map(p => `<button class="f-btn ${p==='ALL'?'active':''}" id="pk-p-${p}" onclick="setFiltroPkPais('${p}')">${p==='ALL'?'Todos':flagImg(p)}</button>`).join('');
+})();
 
 window.setFiltroPkPais = (val) => {
   fPk.pais = val;
@@ -949,21 +1453,30 @@ function renderPicker() {
   const pg = document.getElementById('picker-grid'); pg.innerHTML = '';
   const disp = J.filter(x => inv[x.id] > 0 && (fPk.pais === 'ALL' || x.p === fPk.pais) && (fPk.pos === 'ALL' || x.pos === fPk.pos)).sort((a,b)=>b.m-a.m);
   if (!disp.length) { pg.innerHTML = '<p style="color:#aaa;grid-column:1/-1;">No tienes cartas con ese filtro.</p>'; return; }
-  disp.forEach(x => { pg.innerHTML += `<div class="slot" style="cursor:pointer;" onclick="elegirJugador('${x.id}')"><img src="${x.i}" class="card-img"><div style="margin-top:6px;font-weight:bold;">${x.n}</div><small style="color:var(--gold);">${x.pos} • ${flagImg(x.p)}</small></div>`; });
+  disp.forEach(x => {
+    pg.innerHTML += `<div class="card-item" onclick="elegirJugador('${x.id}')">
+      <div class="card-img-wrap"><img src="${x.i}" /></div>
+      <div class="card-meta">
+        <div class="card-header-row"><span class="player-name">${x.n}</span><span class="badge-pos ${x.pos}">${x.m} ${x.pos}</span></div>
+        <div class="card-sub-row"><span>${flagImg(x.p)}</span><span class="rarity-tag ${x.t}">${rarityNames[x.t]||x.t}</span></div>
+      </div>
+    </div>`;
+  });
 }
 window.abrirSelector = (lado) => {
   slotEditando = lado;
-  if (!Object.keys(inv).length) { alert("¡Abre algunos sobres primero!"); return; }
+  if (!Object.keys(inv).length) { showToast("¡Abre algunos sobres primero!"); return; }
   fPk = { pais: 'ALL', pos: lado.toUpperCase() };
   setFiltroPkPais('ALL'); setFiltroPkPos(lado.toUpperCase());
   document.getElementById('picker').classList.add('active');
 };
 window.elegirJugador = (id) => { team[slotEditando] = id; save(); document.getElementById('picker').classList.remove('active'); renderTeam(); };
-window.venderUna = (id) => { const j = J.find(x => x.id === id); if (!inv[id]) return; inv[id]--; if (inv[id] <= 0) delete inv[id]; coins += j.v; save(); renderClub(); };
+window.venderUna = (id) => { const j = J.find(x => x.id === id); if (!inv[id]) return; inv[id]--; if (inv[id] <= 0) delete inv[id]; coins += j.v; save(); renderClub(); showToast("Vendiste a " + j.n + " (+" + j.v + " ⭐)"); };
 document.getElementById('btn-sell-dups').onclick = () => {
   let g = 0; for (let id in inv) { if (inv[id] > 1) { g += (inv[id]-1)*J.find(x=>x.id===id).v; inv[id] = 1; } }
-  if (g > 0) { coins += g; save(); renderClub(); alert("¡Vendiste repetidas por " + g + " estrellas!"); } else alert("No tienes repetidas.");
+  if (g > 0) { coins += g; save(); renderClub(); showToast("¡Vendiste repetidas por " + g.toLocaleString("es-AR") + " ⭐!"); } else showToast("No tienes cartas repetidas.");
 };
+
 function lanzarConfeti() {
   const colores = ['#ffd700', '#00e5ff', '#00e676', '#e040fb', '#ffffff'];
   for (let i = 0; i < 55; i++) {
@@ -977,176 +1490,566 @@ function lanzarConfeti() {
   }
 }
 
-function generarSecuenciaPunto(ganoYo) {
-  const clamp = (v, min=16, max=84) => Math.max(min, Math.min(max, v));
-  const sacaIzq = Math.random() > 0.5;
-  const pasos = [];
-  let m1 = sacaIzq ? new Array(79, 32) : new Array(76, 32);
-  let m2 = sacaIzq ? new Array(76, 68) : new Array(79, 68);
-  let r1 = new Array(24, 32);
-  let r2 = new Array(24, 68);
-  pasos.push({ p1: m1, p2: m2, r1, r2, b: sacaIzq ? m1 : m2, tipo: "normal", tag: "¡SAQUE!", golpeador: sacaIzq ? "m1" : "m2" });
+/* TIENDA OFICIAL & ESCENARIO WALKOUT 3D */
+const DAY_MS = 24 * 60 * 60 * 1000;
+let walkoutRunning = false, parallaxActive = false, cartaWalkoutEsNueva = false;
 
-  let turnoRival = true;
-  let objX = sacaIzq ? 68 : 32;
-  const numGolpes = 3 + Math.floor(Math.random() * 2);
-
-  for (let i = 0; i < numGolpes; i++) {
-    if (turnoRival) {
-      const pegaR1 = objX < 50;
-      const targetX = clamp(pegaR1 ? 66 : 34);
-      const targetY = clamp(24 + Math.random() * 16, 18, 42);
-      if (pegaR1) { r1 = [targetY, targetX]; r2 = [clamp(r2[0], 20, 38), clamp(r2[1], 56, 78)]; }
-      else { r2 = [targetY, targetX]; r1 = [clamp(r1[0], 20, 38), clamp(r1[1], 22, 44)]; }
-      m1 = [clamp(56 + Math.random() * 18, 54, 78), clamp(24 + Math.random() * 18, 20, 44)];
-      m2 = [clamp(56 + Math.random() * 18, 54, 78), clamp(58 + Math.random() * 18, 56, 80)];
-      const tipos = [{ tipo: "normal", tag: "¡VOLEA!" }, { tipo: "vibora", tag: "¡BANDEJA!" }, { tipo: "lob", tag: "¡GLOBO!" }];
-      const g = tipos[Math.floor(Math.random() * tipos.length)];
-      pasos.push({ p1: m1, p2: m2, r1, r2, b: pegaR1 ? r1 : r2, tipo: g.tipo, tag: g.tag, golpeador: pegaR1 ? "r1" : "r2" });
-      objX = Math.random() > 0.35 ? (pegaR1 ? 68 : 32) : (pegaR1 ? 32 : 68);
-    } else {
-      const pegaM1 = objX < 50;
-      const targetX = clamp(pegaM1 ? 32 : 68);
-      const targetY = clamp(56 + Math.random() * 18, 54, 78);
-      if (pegaM1) { m1 = [targetY, targetX]; m2 = [clamp(m2[0], 54, 76), clamp(m2[1], 56, 80)]; }
-      else { m2 = [targetY, targetX]; m1 = [clamp(m1[0], 54, 76), clamp(m1[1], 20, 44)]; }
-      r1 = [clamp(22 + Math.random() * 16, 18, 40), clamp(24 + Math.random() * 18, 20, 44)];
-      r2 = [clamp(22 + Math.random() * 16, 18, 40), clamp(58 + Math.random() * 18, 56, 80)];
-      const tipos = [{ tipo: "vibora", tag: "¡VÍBORA!" }, { tipo: "normal", tag: "¡CHIQUITA!" }, { tipo: "lob", tag: "¡GLOBO!" }];
-      const g = tipos[Math.floor(Math.random() * tipos.length)];
-      pasos.push({ p1: m1, p2: m2, r1, r2, b: pegaM1 ? m1 : m2, tipo: g.tipo, tag: g.tag, golpeador: pegaM1 ? "m1" : "m2" });
-      objX = Math.random() > 0.35 ? (pegaM1 ? 68 : 32) : (pegaM1 ? 32 : 68);
+function renderPacks() {
+  const grid = document.getElementById("packsGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  PACKS.forEach(pack => {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    const diff = (lastDaily + DAY_MS) - Date.now();
+    let priceHtml = `<img src="estrella.png" class="coin-ico"> ${pack.price.toLocaleString("es-AR")}`;
+    if (pack.isDaily) {
+      if (diff <= 0) priceHtml = "🎁 ABRIR GRATIS";
+      else {
+        const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+        priceHtml = `⏳ ${h}h ${m}m ${s}s`;
+      }
     }
-    turnoRival = !turnoRival;
-  }
-
-  if (ganoYo) {
-    const finalesWin = [
-      { p1:[54,36], p2:[56,64], r1:[20,26], r2:[20,74], b:[14,82], tipo:"smash", tag:"¡POR TRES (x3)!", golpeador:"m1" },
-      { p1:[54,48], p2:[56,66], r1:[22,28], r2:[22,72], b:[12,50], tipo:"smash", tag:"¡POR CUATRO (x4)!", golpeador:"m2" },
-      { p1:[58,32], p2:[60,66], r1:[20,36], r2:[22,68], b:[18,20], tipo:"vibora", tag:"¡VÍBORA!", golpeador:"m2" },
-      { p1:[54,34], p2:[54,60], r1:[20,28], r2:[20,72], b:[45,66], tipo:"normal", tag:"¡DORMILONA!", golpeador:"m1" }
-    ];
-    pasos.push(finalesWin[Math.floor(Math.random() * finalesWin.length)]);
-  } else {
-    const finalesLose = [
-      { p1:[80,28], p2:[80,72], r1:[44,48], r2:[44,66], b:[84,26], tipo:"smash", tag:"¡BAJADA RIVAL!", golpeador:"r1" },
-      { p1:[82,34], p2:[82,66], r1:[46,34], r2:[46,66], b:[54,32], tipo:"normal", tag:"¡DEJADA RIVAL!", golpeador:"r1" },
-      { p1:[78,26], p2:[78,70], r1:[42,36], r2:[42,66], b:[84,74], tipo:"vibora", tag:"¡VÍBORA RIVAL!", golpeador:"r2" }
-    ];
-    pasos.push(finalesLose[Math.floor(Math.random() * finalesLose.length)]);
-  }
-  return pasos;
-}
-window.jugarPartido = (cat, nivel, premio, rivalFijo=null, nivelObj=null) => {
-  if (!team.rev || !team.drv) { alert("¡Primero elige tus 2 jugadores en la cancha!"); return; }
-  if (team.rev === team.drv) { alert("¡No puedes repetir el mismo jugador!"); return; }
-  const rival = rivalFijo || cat, poderRival = nivel;
-  const miPoder = parseInt(document.getElementById('tm-tot').innerText);
-  const ov = document.getElementById('ov'), arena = document.getElementById('live-arena'), rb = document.getElementById('rbox'), cl = document.getElementById('clue'), me = document.getElementById('match-end');
-  const courtEl = document.getElementById('live-court'), calloutEl = document.getElementById('shot-callout'), sbEl = document.getElementById('score-board');
-  ov.classList.remove('pack-bg');
-  courtEl.style.backgroundImage = "url('" + canchaEq + "')";
-  document.getElementById('sc-name').innerText = clubData.name;
-  document.getElementById('sc-riv-name').innerText = rival.split('&')[0].trim().toUpperCase();
-  ov.classList.add('active'); rb.style.display = 'none'; cl.style.display = 'none'; me.style.display = 'none'; arena.style.display = 'flex';
-  let ptsMe = 0, ptsRiv = 0;
-  document.getElementById('sc-me').innerText = 0; document.getElementById('sc-riv').innerText = 0;
-  const dots = {
-    m1: document.getElementById('d-m1'),
-    m2: document.getElementById('d-m2'),
-    r1: document.getElementById('d-r1'),
-    r2: document.getElementById('d-r2')
-  };
-  const ball = document.getElementById('ball');
-  dots.m1.style.background = clubData.color; dots.m2.style.background = clubData.color;
-  dots.r1.style.background = "#111"; dots.r2.style.background = "#111";
-
-  const crearOnda = (topPct, leftPct, color="#ffd700") => {
-    const fx = document.createElement('div');
-    fx.className = 'hit-fx';
-    fx.style.top = topPct + '%';
-    fx.style.left = leftPct + '%';
-    fx.style.borderColor = color;
-    courtEl.appendChild(fx);
-    setTimeout(() => fx.remove(), 580);
-  };
-
-  const mostrarGolpeGrande = (texto, color="#ffd700", bumpScore=false) => {
-    if (!texto) return;
-    calloutEl.innerText = texto;
-    calloutEl.style.textShadow = `0 3px 0 #000, 0 0 22px ${color}, 0 0 38px #fff`;
-    calloutEl.classList.remove('pop');
-    void calloutEl.offsetWidth;
-    calloutEl.classList.add('pop');
-    if (bumpScore) {
-      sbEl.classList.remove('score-pop');
-      void sbEl.offsetWidth;
-      sbEl.classList.add('score-pop');
-    }
-  };
-
-  const aplicarPaso = (s, esFinal=false, ganoYo=false) => {
-    dots.m1.style.top = s.p1[0]+'%'; dots.m1.style.left = s.p1[1]+'%';
-    dots.m2.style.top = s.p2[0]+'%'; dots.m2.style.left = s.p2[1]+'%';
-    dots.r1.style.top = s.r1[0]+'%'; dots.r1.style.left = s.r1[1]+'%';
-    dots.r2.style.top = s.r2[0]+'%'; dots.r2.style.left = s.r2[1]+'%';
-    if (s.golpeador && dots[s.golpeador]) {
-      dots[s.golpeador].classList.remove('hit-jump');
-      void dots[s.golpeador].offsetWidth;
-      dots[s.golpeador].classList.add('hit-jump');
-    }
-    ball.classList.remove('ball-lob', 'ball-smash', 'ball-vibora');
-    if (s.tipo === 'lob') ball.classList.add('ball-lob');
-    if (s.tipo === 'vibora') ball.classList.add('ball-vibora');
-    if (s.tipo === 'smash') {
-      ball.classList.add('ball-smash');
-      courtEl.classList.remove('court-shake');
-      void courtEl.offsetWidth;
-      courtEl.classList.add('court-shake');
-    }
-    ball.style.top = s.b[0]+'%'; ball.style.left = s.b[1]+'%';
-    crearOnda(s.b[0], s.b[1], s.tipo === 'smash' ? '#ff5252' : (s.tipo === 'vibora' ? '#00e5ff' : '#ffd700'));
-    const col = esFinal ? (ganoYo ? "#00e676" : "#ff5252") : "#00e5ff";
-    mostrarGolpeGrande(s.tag, col, esFinal);
-  };
-
-  function jugarPunto() {
-    if (ptsMe >= 3 || ptsRiv >= 3) {
-      setTimeout(() => {
-        arena.style.display = 'none';
-        const gane = ptsMe >= 3;
-        document.getElementById('me-trofeo').style.display = gane ? 'block' : 'none';
-        document.getElementById('me-title').innerText = gane ? `🏆 ¡GANASTE ${ptsMe}-${ptsRiv}!` : `❌ PERDISTE ${ptsMe}-${ptsRiv}`;
-        document.getElementById('me-title').style.color = gane ? 'var(--green)' : '#ff5252';
-        const rwTexto = nivelObj ? nivelObj.rwTxt : (`+<img src="estrella.png" class="coin-ico">${premio.toLocaleString()}`);
-        document.getElementById('me-sub').innerHTML = gane
-          ? `Venciste a <span style="color:var(--gold);">${rival}</span><br><br>Recompensa: <span style="color:var(--gold);">${rwTexto}</span>`
-          : `Perdiste contra <span style="color:#ff8a80;">${rival}</span><br><small style="color:#aaa;">¡Mejora tu química o tus cartas e inténtalo de nuevo!</small>`;
-        document.getElementById('me-btn-claim').style.display = gane ? 'inline-block' : 'none';
-        document.getElementById('me-btn-exit').style.display = gane ? 'none' : 'inline-block';
-        window._premioPendiente = gane ? premio : 0;
-        window._nivelPendiente = gane ? nivelObj : null;
-        me.style.display = 'flex';
-      }, 950);
-      return;
-    }
-
-    const ganoYo = (miPoder + Math.random() * 18) >= (poderRival + Math.random() * 18);
-    const seq = generarSecuenciaPunto(ganoYo);
-    seq.forEach((paso, idx) => {
-      const esUltimo = idx === seq.length - 1;
-      setTimeout(() => {
-        if (esUltimo) {
-          if (ganoYo) { ptsMe++; document.getElementById('sc-me').innerText = ptsMe; }
-          else { ptsRiv++; document.getElementById('sc-riv').innerText = ptsRiv; }
-        }
-        aplicarPaso(paso, esUltimo, ganoYo);
-        if (esUltimo) setTimeout(jugarPunto, 1200);
-      }, idx * 720);
+    card.innerHTML = `
+      <img class="pack-img" src="${pack.img}" alt="${pack.name}" />
+      <div class="item-title">${pack.name}</div>
+      <div class="item-desc">${pack.desc}</div>
+      <button class="buy-btn" ${pack.isDaily ? 'id="daily-btn-pack"' : ''}>${priceHtml}</button>
+    `;
+    card.querySelector("button").addEventListener("click", () => {
+      if (pack.isDaily) {
+        if (Date.now() - lastDaily < DAY_MS) { showToast("⏳ Ya reclamaste tu sobre diario."); return; }
+        lastDaily = Date.now(); localStorage.setItem('p_daily', lastDaily); renderPacks();
+      }
+      preparePackStage(pack);
     });
+    grid.appendChild(card);
+  });
+}
+
+setInterval(() => {
+  const btn = document.getElementById("daily-btn-pack");
+  if (!btn) return;
+  const diff = (lastDaily + DAY_MS) - Date.now();
+  if (diff <= 0) btn.innerHTML = "🎁 ABRIR GRATIS";
+  else {
+    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    btn.innerHTML = `⏳ ${h}h ${m}m ${s}s`;
   }
-  jugarPunto();
+}, 1000);
+
+function getWalkoutCutout(playerName) {
+  const lower = playerName.toLowerCase();
+  for (const key in WALKOUT_CUTOUTS) {
+    if (lower.includes(key)) return WALKOUT_CUTOUTS[key];
+  }
+  return null;
+}
+
+function triggerFlash() {
+  const flash = document.getElementById("flash");
+  flash.classList.remove("flash-anim");
+  void flash.offsetWidth;
+  flash.classList.add("flash-anim");
+}
+
+function clearSparks() {
+  document.getElementById("stage").querySelectorAll(".spark").forEach(el => el.remove());
+}
+
+function createSparks() {
+  clearSparks();
+  const st = document.getElementById("stage");
+  for (let i = 0; i < 45; i++) {
+    const spark = document.createElement("div");
+    spark.className = "spark";
+    spark.style.left = Math.random() * 100 + "vw";
+    spark.style.animationDelay = Math.random() * 2 + "s";
+    spark.style.animationDuration = (1.5 + Math.random() * 2) + "s";
+    st.appendChild(spark);
+  }
+}
+
+function preparePackStage(pack) {
+  const pool = J.filter(pack.filter);
+  if (!pool.length) { showToast("No hay cartas en este sobre."); return; }
+  if (coins < pack.price) { showToast("No te alcanzan las estrellas (" + pack.price + ")"); return; }
+
+  coins -= pack.price;
+  const tot = pool.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * tot, chosen = pool[0];
+  for (const x of pool) { if (r < x.w) { chosen = x; break; } r -= x.w; }
+
+  cartaActual = chosen;
+  cartaWalkoutEsNueva = !inv[chosen.id];
+  inv[chosen.id] = (inv[chosen.id] || 0) + 1;
+  save();
+
+  walkoutRunning = false;
+  parallaxActive = false;
+  clearSparks();
+
+  const stage = document.getElementById("stage");
+  const packImg = document.getElementById("pack");
+  stage.classList.remove("in-game");
+  stage.classList.add("active");
+  document.getElementById("pack-wrap").style.display = "flex";
+  packImg.src = pack.img;
+  packImg.className = "";
+
+  ["clue-nation", "clue-pos", "clue-rank"].forEach(id => document.getElementById(id).classList.remove("clue-anim"));
+  document.getElementById("final-reveal").style.display = "none";
+  document.getElementById("bottom-vignette").style.opacity = "0";
+  document.getElementById("violin-bg").classList.remove("violin-anim");
+  document.getElementById("violin-bg").style.display = "none";
+  document.getElementById("player-wrapper").classList.remove("player-anim");
+  document.getElementById("player-wrapper").style.display = "none";
+  document.getElementById("card-column").classList.remove("card-col-anim");
+  document.getElementById("posterCard").style.transform = "";
+}
+document.getElementById("pack").addEventListener("click", () => {
+  if (walkoutRunning || !cartaActual) return;
+  walkoutRunning = true;
+
+  const star = cartaActual;
+  const packImg = document.getElementById("pack");
+  const stage = document.getElementById("stage");
+  const posterCard = document.getElementById("posterCard");
+
+  document.getElementById("clueFlagImg").src = FLAGS[star.p] || "argentina.png";
+  document.getElementById("clueNationText").textContent = star.p;
+  document.getElementById("cluePosText").textContent = star.pos;
+  document.getElementById("clueRankText").textContent = star.m + " OVR";
+  document.getElementById("clueRarityLabel").textContent = (rarityNames[star.t] || star.t).toUpperCase();
+
+  posterCard.style.backgroundImage = `url('${star.i}')`;
+  document.getElementById("wk-sell-val").textContent = star.v.toLocaleString("es-AR");
+  const wkBdg = document.getElementById("walkout-badge");
+  wkBdg.textContent = cartaWalkoutEsNueva ? "✨ ¡NUEVA CARTA!" : `REPETIDA (x${inv[star.id]})`;
+  wkBdg.style.background = cartaWalkoutEsNueva ? "var(--green)" : "var(--gold)";
+
+  const cutoutFile = getWalkoutCutout(star.n);
+  const isTapia = star.n.toLowerCase().includes("tapia");
+
+  packImg.classList.add("shake-1");
+  setTimeout(() => { packImg.classList.remove("shake-1"); packImg.classList.add("shake-2"); }, 700);
+  setTimeout(() => { packImg.classList.remove("shake-2"); packImg.classList.add("shake-3"); }, 1400);
+
+  setTimeout(() => {
+    triggerFlash();
+    document.getElementById("pack-wrap").style.display = "none";
+    stage.classList.add("in-game");
+    createSparks();
+    document.getElementById("clue-nation").classList.add("clue-anim");
+  }, 2000);
+
+  setTimeout(() => {
+    triggerFlash();
+    document.getElementById("clue-pos").classList.add("clue-anim");
+  }, 3500);
+
+  setTimeout(() => {
+    triggerFlash();
+    document.getElementById("clue-rank").classList.add("clue-anim");
+  }, 5000);
+
+  setTimeout(() => {
+    triggerFlash();
+    document.getElementById("final-reveal").style.display = "flex";
+    document.getElementById("bottom-vignette").style.opacity = "1";
+
+    if (isTapia) {
+      document.getElementById("violin-bg").style.display = "block";
+      document.getElementById("violin-bg").classList.add("violin-anim");
+    }
+
+    if (cutoutFile) {
+      document.getElementById("player-cutout").src = cutoutFile;
+      document.getElementById("player-wrapper").style.display = "flex";
+      document.getElementById("player-wrapper").classList.add("player-anim");
+    }
+
+    document.getElementById("card-column").classList.add("card-col-anim");
+    if (star.m >= 95) lanzarConfeti();
+    setTimeout(() => { parallaxActive = true; }, 750);
+  }, 6500);
+});
+
+function actualizarParallax(clientX, clientY) {
+  if (!parallaxActive) return;
+  const posterCard = document.getElementById("posterCard");
+  const posterShine = document.getElementById("posterShine");
+  const w = window.innerWidth, h = window.innerHeight;
+  const offsetX = 0.5 - clientX / w, offsetY = 0.5 - clientY / h;
+  const dy = clientY - h / 2, dx = clientX - w / 2;
+  let angle = Math.atan2(dy, dx) * 180 / Math.PI - 90;
+  if (angle < 0) angle += 360;
+  const offsetPoster = parseFloat(posterCard.dataset.offset) || 14;
+  posterCard.style.transform = `translateY(${-offsetX * offsetPoster}px) rotateX(${-offsetY * offsetPoster}deg) rotateY(${offsetX * (offsetPoster * 2)}deg)`;
+  posterShine.style.background = `linear-gradient(${angle}deg, rgba(255,255,255,${Math.min(0.65, clientY / h + 0.15)}) 0%, rgba(255,255,255,0) 80%)`;
+}
+window.addEventListener("mousemove", e => actualizarParallax(e.clientX, e.clientY));
+window.addEventListener("touchmove", e => {
+  if (e.touches && e.touches[0]) actualizarParallax(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+
+document.getElementById("btn-reclamar").addEventListener("click", () => {
+  const btn = document.getElementById("btn-reclamar");
+  btn.classList.remove("claimed-anim");
+  void btn.offsetWidth;
+  btn.classList.add("claimed-anim");
+
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("div");
+    s.className = "claim-spark";
+    const ang = (Math.PI * 2 * i) / 16, dist = 55 + Math.random() * 80;
+    s.style.left = (cx - 11) + "px"; s.style.top = (cy - 11) + "px";
+    s.style.setProperty("--tx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--ty", Math.sin(ang) * dist + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 760);
+  }
+
+  const nom = cartaActual ? cartaActual.n : "Carta";
+  cartaActual = null;
+  setTimeout(() => {
+    document.getElementById("stage").classList.remove("active");
+    clearSparks();
+    showToast("¡" + nom + " guardada en tu álbum!");
+  }, 750);
+});
+
+document.getElementById("btn-walkout-sell").addEventListener("click", () => {
+  if (cartaActual) {
+    venderUna(cartaActual.id);
+    cartaActual = null;
+  }
+  document.getElementById("stage").classList.remove("active");
+  clearSparks();
+});
+
+document.getElementById("btn-rst").onclick = () => {
+  if (confirm("¿Reiniciar todo el progreso?")) {
+    inv = {}; team = { rev: null, drv: null }; coins = 2500; wins = 0;
+    rwClaimed = []; misCanchas = ["basicacancha.jpg"]; canchaEq = "basicacancha.jpg";
+    save(); renderClub(); renderTeam(); renderCourts(); renderRewards();
+  }
+};
+/* SIMULADOR DE PARTIDO EN CANVAS PRO */
+const canvas = document.getElementById('padelCanvas');
+const ctx = canvas.getContext('2d');
+const courtImg = new Image();
+let courtImgLoaded = false;
+courtImg.onload = () => { courtImgLoaded = true; };
+
+const COURT_BOUNDS = { left: 80, right: 380, top: 52, bottom: 508, netY: 280 };
+const PAD_RAD = 16;
+
+let simActive = false, simGameOver = false, simPointPaused = false, simRallyCount = 0;
+let simScoreMe = 0, simScoreRiv = 0, simMiPoder = 85, simPoderRival = 85;
+let simRivalName = "RIVAL", simPremio = 0, simNivelObj = null, simLoopId = null;
+
+const simPlayers = [
+  { id: 'R1', team: 'top', side: 'left', x: 155, y: 130, targetX: 155, targetY: 130, color: '#ff595e', radius: 12 },
+  { id: 'R2', team: 'top', side: 'right', x: 305, y: 130, targetX: 305, targetY: 130, color: '#ff595e', radius: 12 },
+  { id: 'A1', team: 'bottom', side: 'left', x: 155, y: 430, targetX: 155, targetY: 430, color: '#4ea8de', radius: 12 },
+  { id: 'A2', team: 'bottom', side: 'right', x: 305, y: 430, targetX: 305, targetY: 430, color: '#4ea8de', radius: 12 }
+];
+
+const simBall = {
+  x: 155, y: 420, startX: 155, startY: 420, targetX: 300, targetY: 120,
+  progress: 0, speed: 0.022, targetTeam: 'top', receiver: null,
+  willBePoint: false, shotType: 'NORMAL', variant: 1, curveOffset: 0, arcPeak: 6, trail: []
+};
+
+function simRand(min, max) { return Math.random() * (max - min) + min; }
+function simClamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+function triggerShotCallout(text, color = '#ccff00') {
+  const el = document.getElementById('shot-callout');
+  el.textContent = text;
+  el.style.color = color;
+  el.style.borderColor = color;
+  el.style.boxShadow = `0 0 22px ${color}66`;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+}
+
+function drawFallbackCourt() {
+  ctx.fillStyle = '#07224d'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+  ctx.fillStyle = '#1854a8'; ctx.fillRect(COURT_BOUNDS.left, COURT_BOUNDS.top, COURT_BOUNDS.right - COURT_BOUNDS.left, COURT_BOUNDS.bottom - COURT_BOUNDS.top);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4; ctx.strokeRect(COURT_BOUNDS.left, COURT_BOUNDS.top, COURT_BOUNDS.right - COURT_BOUNDS.left, COURT_BOUNDS.bottom - COURT_BOUNDS.top);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  const midX = (COURT_BOUNDS.left + COURT_BOUNDS.right) / 2;
+  ctx.beginPath();
+  ctx.moveTo(COURT_BOUNDS.left, COURT_BOUNDS.top + 95); ctx.lineTo(COURT_BOUNDS.right, COURT_BOUNDS.top + 95);
+  ctx.moveTo(COURT_BOUNDS.left, COURT_BOUNDS.bottom - 95); ctx.lineTo(COURT_BOUNDS.right, COURT_BOUNDS.bottom - 95);
+  ctx.moveTo(midX, COURT_BOUNDS.top + 95); ctx.lineTo(midX, COURT_BOUNDS.bottom - 95);
+  ctx.stroke();
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(COURT_BOUNDS.left - 5, COURT_BOUNDS.netY); ctx.lineTo(COURT_BOUNDS.right + 5, COURT_BOUNDS.netY); ctx.stroke();
+}
+
+function planNextShot(fromTeam, originX, originY) {
+  simRallyCount++;
+  const nextTeam = (fromTeam === 'bottom') ? 'top' : 'bottom';
+  simBall.targetTeam = nextTeam;
+  simBall.startX = originX; simBall.startY = originY;
+  simBall.progress = 0; simBall.trail = [];
+
+  const variant = Math.random() < 0.5 ? 1 : 2;
+  simBall.variant = variant;
+  const specialShots = ['VIBORA', 'REMATE', 'DEJADA', 'DORMILONA', 'X4', 'X3'];
+  let chosenShot = (simRallyCount >= 2 && Math.random() < 0.68)
+    ? specialShots[Math.floor(Math.random() * specialShots.length)]
+    : 'NORMAL';
+
+  simBall.shotType = chosenShot;
+  simBall.curveOffset = 0; simBall.arcPeak = 6; simBall.willBePoint = false;
+
+  const winBias = (nextTeam === 'top')
+    ? simClamp(0.28 + (simMiPoder - simPoderRival) * 0.015, 0.12, 0.65)
+    : simClamp(0.28 + (simPoderRival - simMiPoder) * 0.015, 0.12, 0.65);
+
+  let destX = simRand(COURT_BOUNDS.left + PAD_RAD, COURT_BOUNDS.right - PAD_RAD);
+  let destY = (nextTeam === 'top') ? simRand(COURT_BOUNDS.top + PAD_RAD, COURT_BOUNDS.netY - 35) : simRand(COURT_BOUNDS.netY + 35, COURT_BOUNDS.bottom - PAD_RAD);
+
+  if (chosenShot === 'VIBORA') {
+    triggerShotCallout('¡VÍBORA!', '#00f5d4');
+    simBall.speed = 0.029; simBall.arcPeak = 5;
+    simBall.curveOffset = (variant === 1) ? 55 : -55;
+    destX = (variant === 1) ? simRand(COURT_BOUNDS.right - 75, COURT_BOUNDS.right - PAD_RAD) : simRand(COURT_BOUNDS.left + PAD_RAD, COURT_BOUNDS.left + 75);
+    destY = (nextTeam === 'top') ? simRand(COURT_BOUNDS.top + PAD_RAD, COURT_BOUNDS.top + 55) : simRand(COURT_BOUNDS.bottom - 55, COURT_BOUNDS.bottom - PAD_RAD);
+    simBall.willBePoint = (simRallyCount >= 2 && Math.random() < winBias);
+  } else if (chosenShot === 'REMATE') {
+    triggerShotCallout('¡REMATE!', '#ff595e');
+    simBall.speed = 0.036; simBall.arcPeak = (variant === 1) ? 4 : 11;
+    destX = (variant === 1) ? simRand(COURT_BOUNDS.left + 50, COURT_BOUNDS.right - 50) : ((originX < 230) ? COURT_BOUNDS.right - PAD_RAD : COURT_BOUNDS.left + PAD_RAD);
+    destY = (variant === 1)
+      ? ((nextTeam === 'top') ? COURT_BOUNDS.top + PAD_RAD : COURT_BOUNDS.bottom - PAD_RAD)
+      : ((nextTeam === 'top') ? COURT_BOUNDS.top + 40 : COURT_BOUNDS.bottom - 40);
+    simBall.willBePoint = (simRallyCount >= 2 && Math.random() < (winBias + 0.12));
+  } else if (chosenShot === 'DEJADA') {
+    triggerShotCallout('¡DEJADA!', '#ffd166');
+    simBall.speed = 0.020; simBall.arcPeak = 8;
+    simBall.curveOffset = (variant === 1) ? 0 : ((originX < 230) ? 30 : -30);
+    destX = (variant === 1) ? simRand(170, 290) : ((originX < 230) ? COURT_BOUNDS.right - 28 : COURT_BOUNDS.left + 28);
+    destY = (nextTeam === 'top') ? COURT_BOUNDS.netY - 24 : COURT_BOUNDS.netY + 24;
+    simBall.willBePoint = (simRallyCount >= 2 && Math.random() < winBias);
+  } else if (chosenShot === 'DORMILONA') {
+    triggerShotCallout('¡DORMILONA!', '#c77dff');
+    simBall.speed = 0.017; simBall.arcPeak = (variant === 1) ? 3 : 7;
+    destX = (variant === 1) ? simClamp(originX + simRand(-25, 25), COURT_BOUNDS.left + PAD_RAD, COURT_BOUNDS.right - PAD_RAD) : ((Math.random() < 0.5) ? COURT_BOUNDS.left + PAD_RAD : COURT_BOUNDS.right - PAD_RAD);
+    destY = (nextTeam === 'top') ? COURT_BOUNDS.netY - 18 : COURT_BOUNDS.netY + 18;
+    simBall.willBePoint = Math.random() < (winBias + 0.25);
+  } else if (chosenShot === 'X4') {
+    triggerShotCallout('¡POR 4 (x4)!', '#ff9f1c');
+    simBall.speed = 0.030; simBall.arcPeak = 14; simBall.willBePoint = Math.random() < (winBias + 0.25);
+    destX = (variant === 1) ? simRand(COURT_BOUNDS.left + 20, 215) : simRand(245, COURT_BOUNDS.right - 20);
+    destY = (nextTeam === 'top') ? 6 : canvas.height - 6;
+  } else if (chosenShot === 'X3') {
+    triggerShotCallout('¡POR 3 (x3)!', '#4cc9f0');
+    simBall.speed = 0.028; simBall.arcPeak = 15; simBall.willBePoint = Math.random() < (winBias + 0.25);
+    simBall.curveOffset = (variant === 1) ? -25 : 25;
+    destX = (variant === 1) ? 10 : canvas.width - 10;
+    destY = (nextTeam === 'top') ? simRand(90, 190) : simRand(370, 470);
+  } else {
+    simBall.speed = simRand(0.020, 0.027); simBall.arcPeak = simRand(5, 8);
+    simBall.willBePoint = (simRallyCount >= 4 && Math.random() < winBias);
+  }
+
+  simBall.targetX = destX; simBall.targetY = destY;
+  const opponents = simPlayers.filter(p => p.team === nextTeam);
+  let bestReceiver = opponents[0], minDist = Infinity;
+  opponents.forEach(p => {
+    const d = Math.hypot(p.x - destX, p.y - destY);
+    if (d < minDist) { minDist = d; bestReceiver = p; }
+  });
+  simBall.receiver = bestReceiver;
+
+  if (simBall.willBePoint) {
+    bestReceiver.targetX = simClamp(destX + (destX > 230 ? -45 : 45), COURT_BOUNDS.left + PAD_RAD, COURT_BOUNDS.right - PAD_RAD);
+    bestReceiver.targetY = simClamp(destY + (nextTeam === 'top' ? 30 : -30), COURT_BOUNDS.top + PAD_RAD, COURT_BOUNDS.bottom - PAD_RAD);
+  } else {
+    bestReceiver.targetX = simClamp(destX, COURT_BOUNDS.left + PAD_RAD, COURT_BOUNDS.right - PAD_RAD);
+    bestReceiver.targetY = simClamp(destY, COURT_BOUNDS.top + PAD_RAD, COURT_BOUNDS.bottom - PAD_RAD);
+  }
+
+  simPlayers.forEach(p => {
+    if (p.id !== bestReceiver.id) {
+      const isLeft = (p.side === 'left');
+      p.targetX = isLeft ? simRand(COURT_BOUNDS.left + PAD_RAD + 10, 210) : simRand(250, COURT_BOUNDS.right - PAD_RAD - 10);
+      p.targetY = (p.team === 'top') ? simRand(COURT_BOUNDS.top + PAD_RAD + 10, COURT_BOUNDS.netY - 40) : simRand(COURT_BOUNDS.netY + 40, COURT_BOUNDS.bottom - PAD_RAD - 10);
+    }
+  });
+}
+
+function startNewSimPoint() {
+  if (simGameOver || !simActive) return;
+  simPointPaused = false; simRallyCount = 0;
+  const serverTeam = ((simScoreMe + simScoreRiv) % 2 === 0) ? 'bottom' : 'top';
+  const servers = simPlayers.filter(p => p.team === serverTeam);
+  const server = servers[Math.floor(Math.random() * servers.length)];
+  simPlayers.forEach(p => {
+    const isLeft = (p.side === 'left');
+    p.x = isLeft ? simRand(115, 195) : simRand(265, 345);
+    p.y = (p.team === 'top') ? simRand(85, 150) : simRand(410, 475);
+    p.targetX = p.x; p.targetY = p.y;
+  });
+  simBall.x = server.x; simBall.y = server.y;
+  planNextShot(serverTeam, server.x, server.y);
+}
+
+function showSimBanner(text) {
+  const banner = document.getElementById('statusBanner');
+  banner.textContent = text;
+  banner.classList.add('visible');
+  setTimeout(() => { banner.classList.remove('visible'); }, 1100);
+}
+
+function scoreSimPoint(winnerTeam) {
+  simPointPaused = true;
+  if (winnerTeam === 'bottom') {
+    simScoreMe++;
+    document.getElementById('sc-me').textContent = simScoreMe;
+    showSimBanner('¡PUNTO DE TU CLUB!');
+  } else {
+    simScoreRiv++;
+    document.getElementById('sc-riv').textContent = simScoreRiv;
+    showSimBanner('¡PUNTO RIVAL!');
+  }
+  if (simScoreMe >= 3 || simScoreRiv >= 3) {
+    simGameOver = true;
+    setTimeout(finishSimMatch, 950);
+  } else {
+    setTimeout(startNewSimPoint, 1300);
+  }
+}
+
+function finishSimMatch() {
+  simActive = false;
+  if (simLoopId) { cancelAnimationFrame(simLoopId); simLoopId = null; }
+  document.getElementById('live-arena').style.display = 'none';
+  const gane = simScoreMe >= 3;
+  document.getElementById('me-trofeo').style.display = gane ? 'block' : 'none';
+  document.getElementById('me-stars').style.display = gane ? 'flex' : 'none';
+  document.getElementById('me-title').textContent = gane ? `¡GANASTE ${simScoreMe}-${simScoreRiv}!` : `PERDISTE ${simScoreMe}-${simScoreRiv}`;
+  document.getElementById('me-title').style.color = gane ? '#ffd700' : '#ff595e';
+  const rwTexto = simNivelObj ? simNivelObj.rwTxt : (`+${simPremio.toLocaleString("es-AR")} ⭐`);
+  document.getElementById('me-sub').innerHTML = gane
+    ? `Venciste a <span style="color:#ffd700;">${simRivalName}</span> • Premio: <span style="color:#4ade80;">${rwTexto}</span>`
+    : `Caíste ante <span style="color:#ff8a80;">${simRivalName}</span>`;
+  document.getElementById('me-btn-claim').style.display = gane ? 'inline-block' : 'none';
+  document.getElementById('me-btn-exit').style.display = gane ? 'none' : 'inline-block';
+  window._premioPendiente = gane ? simPremio : 0;
+  window._nivelPendiente = gane ? simNivelObj : null;
+  document.getElementById('match-end').style.display = 'flex';
+}
+
+function updateSim() {
+  simPlayers.forEach(p => {
+    p.x += (p.targetX - p.x) * 0.085;
+    p.y += (p.targetY - p.y) * 0.085;
+    p.x = simClamp(p.x, COURT_BOUNDS.left + PAD_RAD, COURT_BOUNDS.right - PAD_RAD);
+    p.y = (p.team === 'top')
+      ? simClamp(p.y, COURT_BOUNDS.top + PAD_RAD, COURT_BOUNDS.netY - PAD_RAD)
+      : simClamp(p.y, COURT_BOUNDS.netY + PAD_RAD, COURT_BOUNDS.bottom - PAD_RAD);
+  });
+  if (simGameOver || simPointPaused) return;
+  simBall.progress += simBall.speed;
+  if (simBall.progress >= 1) {
+    simBall.x = simBall.targetX; simBall.y = simBall.targetY; simBall.trail = [];
+    if (simBall.willBePoint) {
+      const winningTeam = (simBall.targetTeam === 'top') ? 'bottom' : 'top';
+      scoreSimPoint(winningTeam);
+    } else {
+      planNextShot(simBall.targetTeam, simBall.x, simBall.y);
+    }
+  } else {
+    const baseX = simBall.startX + (simBall.targetX - simBall.startX) * simBall.progress;
+    const curve = Math.sin(simBall.progress * Math.PI) * simBall.curveOffset;
+    simBall.x = baseX + curve;
+    simBall.y = simBall.startY + (simBall.targetY - simBall.startY) * simBall.progress;
+    simBall.trail.push({ x: simBall.x, y: simBall.y });
+    if (simBall.trail.length > 10) simBall.trail.shift();
+  }
+}
+
+function drawSim() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (courtImgLoaded) {
+    const cropX = courtImg.width * 0.14;
+    const cropW = courtImg.width * 0.72;
+    ctx.drawImage(courtImg, cropX, 0, cropW, courtImg.height, 0, 0, canvas.width, canvas.height);
+  } else {
+    drawFallbackCourt();
+  }
+  simPlayers.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x + 2, p.y + 3, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = p.color; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  });
+  if (!simPointPaused && !simGameOver) {
+    if (simBall.shotType !== 'NORMAL') {
+      simBall.trail.forEach((pt, i) => {
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, (i / simBall.trail.length) * 5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(204, 255, 0, ${(i / simBall.trail.length) * 0.45})`; ctx.fill();
+      });
+    }
+    const arcHeight = Math.sin(simBall.progress * Math.PI) * simBall.arcPeak;
+    const ballRadius = 5.5 + arcHeight * 0.45;
+    ctx.beginPath(); ctx.arc(simBall.x + 4, simBall.y + 6, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.4)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(simBall.x, simBall.y - arcHeight, ballRadius, 0, Math.PI * 2);
+    ctx.fillStyle = '#ccff00'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#333'; ctx.stroke();
+  }
+}
+
+function simLoop() {
+  if (!simActive) return;
+  updateSim();
+  drawSim();
+  simLoopId = requestAnimationFrame(simLoop);
+}
+
+window.jugarPartido = (cat, nivel, premio, rivalFijo=null, nivelObj=null) => {
+  if (!team.rev || !team.drv) { showToast("¡Primero elige tus 2 jugadores en la cancha!"); return; }
+  if (team.rev === team.drv) { showToast("¡No puedes repetir el mismo jugador!"); return; }
+
+  simRivalName = rivalFijo || cat;
+  simPoderRival = nivel;
+  simMiPoder = parseInt(document.getElementById('tm-tot').innerText) || 85;
+  simPremio = premio;
+  simNivelObj = nivelObj;
+  simScoreMe = 0; simScoreRiv = 0;
+  simGameOver = false; simPointPaused = false; simActive = true;
+
+  courtImgLoaded = false;
+  courtImg.src = canchaEq;
+
+  simPlayers.forEach(p => {
+    if (p.team === 'bottom') p.color = clubData.color || '#4ea8de';
+    else p.color = '#ff595e';
+  });
+
+  document.getElementById('sc-name').textContent = clubData.name;
+  document.getElementById('sc-riv-name').textContent = simRivalName.split('&')[0].trim().toUpperCase();
+  document.getElementById('sc-me').textContent = '0';
+  document.getElementById('sc-riv').textContent = '0';
+  document.getElementById('match-end').style.display = 'none';
+  document.getElementById('live-arena').style.display = 'flex';
+  document.getElementById('ov').classList.add('active');
+
+  if (simLoopId) cancelAnimationFrame(simLoopId);
+  startNewSimPoint();
+  simLoop();
 };
 
 window.reclamarPremio = () => {
@@ -1181,117 +2084,8 @@ window.cerrarResultado = () => {
   document.getElementById('match-end').style.display = 'none';
   document.getElementById('ov').classList.remove('active');
 };
-let cartaVolteada = false, cartaPendienteEsNueva = false, holdTimer = null, holdProg = 0;
 
-function etiquetaEspecificaCarta(el) {
-  if (el.t === "legendary") return "🌟 CARTA LEGENDARY • 99";
-  if (el.t === "leyenda") return "👑 CARTA LEYENDA • " + el.m;
-  if (el.t === "toty") return "💎 CARTA TOTY • " + el.m;
-  if (el.m >= 90) return "🔥 CARTA ÉLITE • " + el.m;
-  return "🏅 CARTA DE ORO • " + el.m;
-}
-
-function revelarCartaFinal() {
-  if (cartaVolteada || !cartaActual) return;
-  cartaVolteada = true;
-  clearInterval(holdTimer); holdTimer = null;
-  const sc = document.getElementById('flip-scene');
-  sc.classList.remove('holding');
-  document.getElementById('flip-card').classList.add('flipped');
-  setTimeout(() => {
-    document.getElementById('rname').innerText = cartaActual.n;
-    document.getElementById('bdg').innerText = cartaPendienteEsNueva ? '¡NUEVA!' : 'REPETIDA x' + inv[cartaActual.id];
-    document.getElementById('bdg').style.background = cartaPendienteEsNueva ? 'var(--green)' : 'var(--gold)';
-    document.getElementById('rev-actions').style.visibility = 'visible';
-    if (cartaActual.m >= 95) lanzarConfeti();
-  }, 320);
-}
-
-const flipSceneEl = document.getElementById('flip-scene');
-const iniciarHoldCarta = (e) => {
-  if (e && e.cancelable) e.preventDefault();
-  if (cartaVolteada || !cartaActual || holdTimer) return;
-  flipSceneEl.classList.add('holding');
-  holdTimer = setInterval(() => {
-    holdProg += 6;
-    document.getElementById('flip-hold-fill').style.width = Math.min(100, holdProg) + '%';
-    if (holdProg >= 100) revelarCartaFinal();
-  }, 35);
-};
-const soltarHoldCarta = () => {
-  if (cartaVolteada) return;
-  clearInterval(holdTimer); holdTimer = null;
-  flipSceneEl.classList.remove('holding');
-};
-flipSceneEl.addEventListener('mousedown', iniciarHoldCarta);
-flipSceneEl.addEventListener('touchstart', iniciarHoldCarta, { passive: false });
-window.addEventListener('mouseup', soltarHoldCarta);
-window.addEventListener('touchend', soltarHoldCarta);
-
-function abrir(lista, precio) {
-  if (!lista.length) { alert("No hay cartas en este sobre."); return; }
-  if (coins < precio) { alert("Te faltan monedas (cuesta " + precio + ")."); return; }
-  coins -= precio;
-  const tot = lista.reduce((s,x)=>s+x.w,0); let r = Math.random()*tot, el = lista[0];
-  for(let x of lista){ if(r<x.w){el=x;break;} r-=x.w; }
-  cartaActual = el;
-  cartaVolteada = false;
-  holdProg = 0;
-  clearInterval(holdTimer); holdTimer = null;
-  cartaPendienteEsNueva = !inv[el.id];
-  inv[el.id] = (inv[el.id]||0)+1;
-  save();
-  const ov = document.getElementById('ov');
-  ov.classList.add('active', 'pack-bg');
-  document.getElementById('rbox').style.display = 'none';
-  document.getElementById('live-arena').style.display = 'none';
-  document.getElementById('match-end').style.display = 'none';
-  const cl = document.getElementById('clue'); cl.style.display = 'flex';
-  cl.innerHTML = FLAGS[el.p] ? `<img src="${FLAGS[el.p]}" class="clue-flag"><span style="font-size:1.4rem;">${el.p}</span>` : el.p;
-  setTimeout(()=> cl.innerHTML = `<span>${el.pos}</span>`, 750);
-  setTimeout(()=> {
-    cl.style.display = 'none';
-    const spec = etiquetaEspecificaCarta(el);
-    document.getElementById('flip-card').classList.remove('flipped');
-    document.getElementById('flip-hold-fill').style.width = '0%';
-    document.getElementById('rimg').src = el.i;
-    document.getElementById('rname').innerText = '???';
-    document.getElementById('bdg').innerText = spec;
-    document.getElementById('back-spec-txt').innerText = spec;
-    document.getElementById('bdg').style.background = el.m >= 95 ? 'var(--cyan)' : 'var(--gold)';
-    document.getElementById('qs-val').innerText = el.v;
-    document.getElementById('rev-actions').style.visibility = 'hidden';
-    document.getElementById('rbox').style.display = 'flex';
-  }, 1500);
-}
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-function updateDailyTimer() {
-  const diff = (lastDaily + DAY_MS) - Date.now();
-  const el = document.getElementById('daily-timer');
-  if (!el) return;
-  if (diff <= 0) { el.innerText = "🎁 GRATIS"; el.style.color = "var(--green)"; }
-  else {
-    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-    el.innerText = `⏳ ${h}h ${m}m ${s}s`; el.style.color = "#aaa";
-  }
-}
-setInterval(updateDailyTimer, 1000); updateDailyTimer();
-document.getElementById('pk-daily').onclick = () => {
-  if (Date.now() - lastDaily < DAY_MS) { alert("⏳ Ya reclamaste tu sobre diario. Vuelve cuando termine el reloj."); return; }
-  lastDaily = Date.now(); localStorage.setItem('p_daily', lastDaily); updateDailyTimer();
-  abrir(J.filter(x => x.m >= 80 && x.m < 90), 0);
-};
-document.getElementById('btn-qsell').onclick = () => { if (cartaActual) { venderUna(cartaActual.id); cartaActual = null; } document.getElementById('ov').classList.remove('active', 'pack-bg'); };
-document.getElementById('pk-80').onclick = () => abrir(J.filter(x => x.m >= 80 && x.t !== "legendary"), 1000);
-document.getElementById('pk-90').onclick = () => abrir(J.filter(x => x.m >= 90 && x.t !== "legendary"), 4000);
-document.getElementById('pk-toty').onclick = () => abrir(J.filter(x => x.t === "toty"), 12000);
-document.getElementById('pk-elite').onclick = () => abrir(J.filter(x => x.m >= 97 && x.t !== "legendary"), 18000);
-document.getElementById('pk-leyenda').onclick = () => abrir(J.filter(x => x.t === "leyenda"), 24000);
-document.getElementById('pk-99').onclick = () => abrir(J.filter(x => x.m === 99 && x.t !== "legendary"), 30000);
-document.getElementById('pk-leg').onclick = () => abrir(J.filter(x => x.t === "legendary"), 100000);
-document.getElementById('btn-ok').onclick = () => document.getElementById('ov').classList.remove('active', 'pack-bg');
-document.getElementById('btn-rst').onclick = () => { if(confirm("¿Reiniciar todo?")){ inv={}; team={rev:null,drv:null}; coins=2500; wins=0; rwClaimed=[]; misCanchas=["basicacancha.jpg"]; canchaEq="basicacancha.jpg"; save(); renderClub(); renderTeam(); renderCourts(); renderRewards(); } };
+/* MULTIJUGADOR ONLINE & SALAS PRIVADAS FIREBASE */
 let mmTimer = null, mmTimeout = null, mmModo = null, mmSalaId = null;
 
 function datosMiEquipoMP() {
@@ -1299,17 +2093,15 @@ function datosMiEquipoMP() {
   const pRev = J.find(x => x.id === team.rev), pDrv = J.find(x => x.id === team.drv);
   return {
     uid: currentUid || ("anon_" + Math.floor(Math.random()*99999)),
-    name: clubData.name,
-    logo: clubData.logo,
-    color: clubData.color,
+    name: clubData.name, logo: clubData.logo, color: clubData.color,
     poder: parseInt(document.getElementById('tm-tot').innerText) || 85,
     duo: (pRev ? pRev.n.split(' ').pop() : '?') + " & " + (pDrv ? pDrv.n.split(' ').pop() : '?')
   };
 }
 
 window.iniciarEmparejamiento = async (modo) => {
-  if (!team.rev || !team.drv) { alert("¡Primero elige tus 2 jugadores en la cancha!"); return; }
-  if (team.rev === team.drv) { alert("¡No puedes repetir el mismo jugador!"); return; }
+  if (!team.rev || !team.drv) { showToast("¡Primero elige tus 2 jugadores!"); return; }
+  if (team.rev === team.drv) { showToast("¡No puedes repetir el mismo jugador!"); return; }
 
   const pRev = J.find(x => x.id === team.rev), pDrv = J.find(x => x.id === team.drv);
   const cfg = {
@@ -1319,7 +2111,7 @@ window.iniciarEmparejamiento = async (modo) => {
   }[modo];
 
   if (pRev.m < cfg.minMedia || pDrv.m < cfg.minMedia) {
-    alert(`🔒 Para jugar ${cfg.titulo} tus dos jugadores deben tener media ${cfg.minMedia} o superior.`);
+    showToast(`🔒 Requiere cartas de media ${cfg.minMedia}+`);
     return;
   }
 
@@ -1327,7 +2119,7 @@ window.iniciarEmparejamiento = async (modo) => {
   const yo = datosMiEquipoMP();
   document.getElementById('mm-logo').src = cfg.logo;
   document.getElementById('mm-title').innerText = "INICIANDO EMPAREJAMIENTO...";
-  document.getElementById('mm-status').innerText = `Buscando rival online en ${cfg.titulo} (+${cfg.premio.toLocaleString()} ⭐)...`;
+  document.getElementById('mm-status').innerText = `Buscando rival en ${cfg.titulo} (+${cfg.premio.toLocaleString()} ⭐)...`;
   document.getElementById('mm-h-logo').src = yo.logo;
   document.getElementById('mm-h-name').innerText = yo.name;
   document.getElementById('mm-h-duo').innerText = yo.duo + " (" + yo.poder + ")";
@@ -1348,18 +2140,13 @@ window.iniciarEmparejamiento = async (modo) => {
         }
       }
     }
-
     if (salaEncontrada) {
       mmSalaId = salaEncontrada.id;
-      await fetch(`${DB_MM}/${modo}/${mmSalaId}.json`, {
-        method: 'PATCH',
-        body: JSON.stringify({ estado: "listo", guest: yo })
-      });
+      await fetch(`${DB_MM}/${modo}/${mmSalaId}.json`, { method: 'PATCH', body: JSON.stringify({ estado: "listo", guest: yo }) });
       document.getElementById('mm-g-logo').src = salaEncontrada.data.host.logo;
       document.getElementById('mm-g-name').innerText = salaEncontrada.data.host.name;
       document.getElementById('mm-g-duo').innerText = salaEncontrada.data.host.duo + " (" + salaEncontrada.data.host.poder + ")";
       document.getElementById('mm-title').innerText = "✅ ¡RIVAL ENCONTRADO!";
-      document.getElementById('mm-status').innerText = "Entrando a la pista...";
       setTimeout(() => {
         document.getElementById('mm-modal').classList.remove('active');
         jugarPartido(cfg.titulo, salaEncontrada.data.host.poder, cfg.premio, salaEncontrada.data.host.name);
@@ -1368,10 +2155,7 @@ window.iniciarEmparejamiento = async (modo) => {
     }
 
     mmSalaId = "mm_" + Date.now() + "_" + Math.floor(Math.random()*999);
-    await fetch(`${DB_MM}/${modo}/${mmSalaId}.json`, {
-      method: 'PUT',
-      body: JSON.stringify({ estado: "buscando", ts: Date.now(), host: yo, guest: null })
-    });
+    await fetch(`${DB_MM}/${modo}/${mmSalaId}.json`, { method: 'PUT', body: JSON.stringify({ estado: "buscando", ts: Date.now(), host: yo, guest: null }) });
 
     mmTimer = setInterval(async () => {
       const r2 = await fetch(`${DB_MM}/${modo}/${mmSalaId}.json`);
@@ -1383,7 +2167,6 @@ window.iniciarEmparejamiento = async (modo) => {
         document.getElementById('mm-g-name').innerText = d2.guest.name;
         document.getElementById('mm-g-duo').innerText = d2.guest.duo + " (" + d2.guest.poder + ")";
         document.getElementById('mm-title').innerText = "✅ ¡RIVAL ENCONTRADO!";
-        document.getElementById('mm-status').innerText = "Entrando a la pista...";
         setTimeout(() => {
           document.getElementById('mm-modal').classList.remove('active');
           jugarPartido(cfg.titulo, d2.guest.poder, cfg.premio, d2.guest.name);
@@ -1400,7 +2183,6 @@ window.iniciarEmparejamiento = async (modo) => {
       document.getElementById('mm-g-name').innerText = bot.n;
       document.getElementById('mm-g-duo').innerText = "Dupla Oficial (" + bot.p + ")";
       document.getElementById('mm-title').innerText = "⚔️ ¡RIVAL ASIGNADO!";
-      document.getElementById('mm-status').innerText = "Iniciando partido...";
       setTimeout(() => {
         document.getElementById('mm-modal').classList.remove('active');
         jugarPartido(cfg.titulo, bot.p, cfg.premio, bot.n);
@@ -1419,61 +2201,51 @@ function limpiarTimersMM() {
   if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
   if (mmTimeout) { clearTimeout(mmTimeout); mmTimeout = null; }
 }
-
 window.cancelarEmparejamiento = () => {
   limpiarTimersMM();
   if (mmModo && mmSalaId) fetch(`${DB_MM}/${mmModo}/${mmSalaId}.json`, { method: 'DELETE' }).catch(()=>{});
   mmSalaId = null; mmModo = null;
   document.getElementById('mm-modal').classList.remove('active');
 };
-let mpSala = null, mpRol = null, mpPoll = null, mpUltimoPaso = -1;
-
+let mpSala = null, mpRol = null, mpPoll = null;
 window.abrirSalaPrivada = () => {
-  if (!team.rev || !team.drv) { alert("¡Primero elige tus 2 jugadores en la cancha!"); return; }
-  if (team.rev === team.drv) { alert("¡No puedes repetir el mismo jugador!"); return; }
+  if (!team.rev || !team.drv) { showToast("¡Primero elige tus 2 jugadores!"); return; }
+  if (team.rev === team.drv) { showToast("¡No puedes repetir el mismo jugador!"); return; }
   document.getElementById('mp-menu').style.display = 'block';
   document.getElementById('mp-room').style.display = 'none';
-  document.getElementById('mp-status').innerText = "Crea una sala privada o ingresa el código de tu amigo";
   document.getElementById('mp-modal').classList.add('active');
 };
-
 window.cerrarLobbyMP = () => {
   if (mpPoll) { clearInterval(mpPoll); mpPoll = null; }
   mpSala = null; mpRol = null;
   document.getElementById('mp-modal').classList.remove('active');
 };
-
 window.crearSalaMP = async () => {
   const code = String(Math.floor(1000 + Math.random() * 9000));
   const host = datosMiEquipoMP();
-  const salaObj = { estado: "esperando", host: host, guest: null, paso: 0, ptsH: 0, ptsG: 0, jugada: null };
+  const salaObj = { estado: "esperando", host: host, guest: null };
   document.getElementById('mp-status').innerText = "Creando sala privada...";
   try {
     const res = await fetch(`${FB_URL}/${code}.json`, { method: 'PUT', body: JSON.stringify(salaObj) });
     if (!res.ok) throw new Error("Error de conexión");
-    mpSala = code; mpRol = 'host'; mpUltimoPaso = -1;
+    mpSala = code; mpRol = 'host';
     mostrarSalaMP(code, salaObj);
     mpPoll = setInterval(vigilarSalaMP, 850);
-  } catch (err) {
-    document.getElementById('mp-status').innerText = "❌ Error: " + err.message;
-  }
+  } catch (err) { document.getElementById('mp-status').innerText = "❌ Error: " + err.message; }
 };
-
 window.unirseSalaMP = async () => {
   const code = document.getElementById('mp-code-in').value.trim();
-  if (code.length !== 4) { alert("Ingresa un código válido de 4 números."); return; }
-  document.getElementById('mp-status').innerText = "Buscando sala " + code + "...";
+  if (code.length !== 4) { showToast("Ingresa un código de 4 números"); return; }
   const res = await fetch(`${FB_URL}/${code}.json`);
   const data = await res.json();
-  if (!data || data.estado !== "esperando") { alert("❌ Esa sala no existe o ya empezó."); return; }
+  if (!data || data.estado !== "esperando") { showToast("❌ Esa sala no existe o ya empezó"); return; }
   const guest = datosMiEquipoMP();
   await fetch(`${FB_URL}/${code}/guest.json`, { method: 'PUT', body: JSON.stringify(guest) });
   data.guest = guest;
-  mpSala = code; mpRol = 'guest'; mpUltimoPaso = -1;
+  mpSala = code; mpRol = 'guest';
   mostrarSalaMP(code, data);
   mpPoll = setInterval(vigilarSalaMP, 850);
 };
-
 function mostrarSalaMP(code, data) {
   document.getElementById('mp-menu').style.display = 'none';
   document.getElementById('mp-room').style.display = 'block';
@@ -1485,14 +2257,13 @@ function mostrarSalaMP(code, data) {
     document.getElementById('mp-g-logo').src = data.guest.logo;
     document.getElementById('mp-g-name').innerText = data.guest.name;
     document.getElementById('mp-g-duo').innerText = data.guest.duo + " (" + data.guest.poder + ")";
-    document.getElementById('mp-status').innerText = "✅ ¡Amigo conectado! Listos para jugar";
+    document.getElementById('mp-status').innerText = "✅ ¡Amigo conectado!";
     document.getElementById('mp-btn-start').style.display = (mpRol === 'host') ? 'inline-block' : 'none';
   } else {
-    document.getElementById('mp-status').innerText = "⏳ Esperando a que se una tu amigo...";
+    document.getElementById('mp-status').innerText = "⏳ Esperando a tu amigo...";
     document.getElementById('mp-btn-start').style.display = 'none';
   }
 }
-
 async function vigilarSalaMP() {
   if (!mpSala) return;
   const res = await fetch(`${FB_URL}/${mpSala}.json`);
@@ -1500,104 +2271,20 @@ async function vigilarSalaMP() {
   if (!data) return;
   if (data.estado === "esperando") { mostrarSalaMP(mpSala, data); return; }
   if (data.estado === "jugando" || data.estado === "fin") {
+    clearInterval(mpPoll); mpPoll = null;
     document.getElementById('mp-modal').classList.remove('active');
-    prepararCanchaMP(data);
-    if (data.paso !== mpUltimoPaso && data.jugada) { mpUltimoPaso = data.paso; pintarJugadaMP(data); }
-    if (data.estado === "fin") { clearInterval(mpPoll); mpPoll = null; setTimeout(() => terminarPartidoMP(data), 1100); }
-  }
-}
-
-function prepararCanchaMP(data) {
-  const ov = document.getElementById('ov'), arena = document.getElementById('live-arena');
-  if (!ov.classList.contains('active')) {
-    ov.classList.remove('pack-bg');
-    ov.classList.add('active');
-    document.getElementById('rbox').style.display = 'none';
-    document.getElementById('clue').style.display = 'none';
-    document.getElementById('match-end').style.display = 'none';
-    arena.style.display = 'flex';
-    document.getElementById('live-court').style.backgroundImage = "url('" + canchaEq + "')";
     const soyHost = mpRol === 'host';
-    document.getElementById('sc-name').innerText = soyHost ? data.host.name : data.guest.name;
-    document.getElementById('sc-riv-name').innerText = soyHost ? data.guest.name : data.host.name;
-    document.getElementById('d-m1').style.background = soyHost ? data.host.color : data.guest.color;
-    document.getElementById('d-m2').style.background = soyHost ? data.host.color : data.guest.color;
-    document.getElementById('d-r1').style.background = soyHost ? data.guest.color : data.host.color;
-    document.getElementById('d-r2').style.background = soyHost ? data.guest.color : data.host.color;
+    const rival = soyHost ? data.guest : data.host;
+    mpSala = null; mpRol = null;
+    jugarPartido("SALA PRIVADA", rival.poder, 1000, rival.name);
   }
 }
-
-function pintarJugadaMP(data) {
-  const soyHost = mpRol === 'host', j = data.jugada;
-  document.getElementById('sc-me').innerText = soyHost ? data.ptsH : data.ptsG;
-  document.getElementById('sc-riv').innerText = soyHost ? data.ptsG : data.ptsH;
-  const invY = (pt) => soyHost ? pt : [100 - pt[0], 100 - pt[1]];
-  const pM1 = invY(soyHost ? j.p1 : j.r1), pM2 = invY(soyHost ? j.p2 : j.r2);
-  const pR1 = invY(soyHost ? j.r1 : j.p1), pR2 = invY(soyHost ? j.r2 : j.p2);
-  const pB = invY(j.b);
-  const m1 = document.getElementById('d-m1'), m2 = document.getElementById('d-m2'), r1 = document.getElementById('d-r1'), r2 = document.getElementById('d-r2'), ball = document.getElementById('ball');
-  m1.style.top = pM1[0]+'%'; m1.style.left = pM1[1]+'%';
-  m2.style.top = pM2[0]+'%'; m2.style.left = pM2[1]+'%';
-  r1.style.top = pR1[0]+'%'; r1.style.left = pR1[1]+'%';
-  r2.style.top = pR2[0]+'%'; r2.style.left = pR2[1]+'%';
-  ball.classList.remove('ball-lob', 'ball-smash', 'ball-vibora');
-  if (j.tipo === 'lob') ball.classList.add('ball-lob');
-  if (j.tipo === 'vibora') ball.classList.add('ball-vibora');
-  if (j.tipo === 'smash') ball.classList.add('ball-smash');
-  ball.style.top = pB[0]+'%'; ball.style.left = pB[1]+'%';
-  if (j.tag) {
-    const cEl = document.getElementById('shot-callout');
-    cEl.innerText = j.tag;
-    cEl.classList.remove('pop'); void cEl.offsetWidth; cEl.classList.add('pop');
-  }
-}
-
-function terminarPartidoMP(data) {
-  document.getElementById('live-arena').style.display = 'none';
-  const soyHost = mpRol === 'host';
-  const misPts = soyHost ? data.ptsH : data.ptsG, rivPts = soyHost ? data.ptsG : data.ptsH;
-  const gane = misPts > rivPts;
-  const rivalNom = soyHost ? data.guest.name : data.host.name;
-  document.getElementById('me-trofeo').style.display = gane ? 'block' : 'none';
-  document.getElementById('me-title').innerText = gane ? `🏆 ¡GANASTE ${misPts}-${rivPts}!` : `❌ PERDISTE ${misPts}-${rivPts}`;
-  document.getElementById('me-title').style.color = gane ? 'var(--green)' : '#ff5252';
-  document.getElementById('me-sub').innerHTML = gane
-    ? `Venciste en sala privada a <span style="color:var(--gold);">${rivalNom}</span><br><br>Premio: +<img src="estrella.png" class="coin-ico">1.000`
-    : `Caíste ante <span style="color:#ff8a80;">${rivalNom}</span>`;
-  document.getElementById('me-btn-claim').style.display = gane ? 'inline-block' : 'none';
-  document.getElementById('me-btn-exit').style.display = gane ? 'none' : 'inline-block';
-  window._premioPendiente = gane ? 1000 : 0;
-  window._nivelPendiente = null;
-  document.getElementById('match-end').style.display = 'flex';
-  mpSala = null; mpRol = null;
-}
-
 window.iniciarPartidoMP = async () => {
   if (!mpSala || mpRol !== 'host') return;
-  const res = await fetch(`${FB_URL}/${mpSala}.json`);
-  const data = await res.json();
-  if (!data || !data.guest) return;
-  let ptsH = 0, ptsG = 0, paso = 1;
-  const enviarPaso = async (jugada, estado="jugando") => {
-    await fetch(`${FB_URL}/${mpSala}.json`, { method: 'PATCH', body: JSON.stringify({ estado, paso: paso++, ptsH, ptsG, jugada }) });
-  };
-
-  function correrPuntoMP() {
-    if (ptsH >= 3 || ptsG >= 3) return;
-    const ganaH = (data.host.poder + Math.random() * 18) >= (data.guest.poder + Math.random() * 18);
-    const seq = generarSecuenciaPunto(ganaH);
-    seq.forEach((s, idx) => {
-      const esUltimo = idx === seq.length - 1;
-      setTimeout(async () => {
-        if (esUltimo) { if (ganaH) ptsH++; else ptsG++; }
-        const st = (esUltimo && (ptsH >= 3 || ptsG >= 3)) ? "fin" : "jugando";
-        await enviarPaso(s, st);
-        if (esUltimo && st === "jugando") setTimeout(correrPuntoMP, 1100);
-      }, idx * 750);
-    });
-  }
-  correrPuntoMP();
+  await fetch(`${FB_URL}/${mpSala}.json`, { method: 'PATCH', body: JSON.stringify({ estado: "jugando" }) });
 };
+
+/* FIREBASE AUTH & INICIALIZACIÓN */
 const firebaseConfig = {
   apiKey: "AIzaSyA7fTxhVksoK1Y2E-tILPENNq76HoQpPvA",
   authDomain: "padel-packs-26" + ".firebaseapp.com",
@@ -1637,8 +2324,8 @@ auth.onAuthStateChanged(async (user) => {
         coins = data.coins !== undefined ? data.coins : 2500;
         team = data.team || { rev: null, drv: null };
         wins = data.wins || 0;
-        rwClaimed = data.rwClaimed || [];
-        misCanchas = data.misCanchas || ["basicacancha.jpg"];
+        rwClaimed = Array.isArray(data.rwClaimed) ? data.rwClaimed : new Array();
+        misCanchas = Array.isArray(data.misCanchas) ? data.misCanchas : new Array("basicacancha.jpg");
         canchaEq = data.canchaEq || "basicacancha.jpg";
         if (data.clubData) clubData = data.clubData;
         lastDaily = data.lastDaily || 0;
@@ -1648,7 +2335,7 @@ auth.onAuthStateChanged(async (user) => {
     } catch (e) {}
     aplicarPerfil();
     save();
-    renderClub(); renderTeam(); renderCourts(); renderRewards();
+    renderPacks(); renderClub(); renderTeam(); renderCourts(); renderRewards();
     document.getElementById('auth-screen').classList.add('hide');
   } else {
     currentUid = null;
@@ -1659,7 +2346,7 @@ auth.onAuthStateChanged(async (user) => {
 
 aplicarPerfil();
 saveLocal();
+renderPacks();
 </script>
 </body>
 </html>
-
